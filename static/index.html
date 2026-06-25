@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VillageAPI — India's Village Data Platform</title>
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🗺️</text></svg>">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/main.css">
+  <script>
+    const API_BASE = (window.location.protocol === 'file:' ? 'http://localhost:5000' : window.location.origin) + '/api/v1';
+    let session = { user: null, apiKey: null, adminToken: null };
+  </script>
+</head>
+
+
+<body>
+
+  <!-- TOAST -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- ══════════════════════════════════════════════
+     SCREEN: LANDING
+══════════════════════════════════════════════ -->
+  <div class="screen active" id="screen-landing">
+    <div class="landing-grid"></div>
+    <div class="landing-glow"></div>
+    <div class="landing-content">
+      <div class="landing-badge">
+        <span class="dot"></span>
+        Live · 564,398 Villages · 29 States
+      </div>
+      <h1 class="landing-title">
+        India's Village Data<br>
+        <span class="saffron">API</span> Infrastructure
+      </h1>
+      <p class="landing-sub">
+        Production-grade REST API for complete Indian village-level geographical data. Hierarchical, normalized, and
+        ready for your drop-downs.
+      </p>
+      <div class="landing-stats">
+        <div class="stat-item">
+          <div class="stat-num">5<span class="accent">64K</span></div>
+          <div class="stat-label">Villages</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">5<span class="accent">,3</span>55</div>
+          <div class="stat-label">Sub-Districts</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">5<span class="accent">30</span></div>
+          <div class="stat-label">Districts</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">2<span class="accent">9</span></div>
+          <div class="stat-label">States</div>
+        </div>
+      </div>
+      <div class="landing-code-preview">
+        <div class="code-bar">
+          <div class="code-dot"></div>
+          <div class="code-dot"></div>
+          <div class="code-dot"></div>
+        </div>
+        <div><span class="c-gray"># Autocomplete villages instantly</span></div>
+        <div><span class="c-blue">GET</span> <span class="c-orange">/api/v1/villages/autocomplete</span><span
+            class="c-white">?q=</span><span class="c-green">Koyambedu</span></div>
+        <div>&nbsp;</div>
+        <div><span class="c-gray">{</span></div>
+        <div>&nbsp; <span class="c-blue">"suggestions"</span><span class="c-gray">: [{</span></div>
+        <div>&nbsp;&nbsp;&nbsp; <span class="c-blue">"label"</span><span class="c-gray">:</span> <span
+            class="c-green">"Koyambedu"</span><span class="c-gray">,</span></div>
+        <div>&nbsp;&nbsp;&nbsp; <span class="c-blue">"formatted_address"</span><span class="c-gray">:</span> <span
+            class="c-green">"Koyambedu, Ambattur, Chennai, Tamil Nadu, India"</span></div>
+        <div>&nbsp; <span class="c-gray">}]</span></div>
+        <div><span class="c-gray">}</span></div>
+      </div>
+      <div class="landing-cta" style="margin-top:32px">
+        <button type="button" class="btn btn-primary" onclick="showLogin('client')">🚀 Get Started Free</button>
+        <button type="button" class="btn btn-secondary" onclick="showLogin('admin')">⚙️ Admin Portal</button>
+        <button type="button" class="btn btn-ghost" onclick="goToPricing()">View Pricing</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+     SCREEN: LOGIN
+══════════════════════════════════════════════ -->
+  <div class="screen" id="screen-login">
+    <div class="login-box">
+      <div class="login-logo">
+        <div class="login-logo-icon">🗺️</div>
+        <div class="login-title">Village<span>API</span></div>
+      </div>
+      <p class="login-subtitle">Sign in to your account</p>
+
+      <div class="demo-accounts">
+        <div class="demo-label">Quick Demo Login</div>
+        <button type="button" class="demo-btn" onclick="fillDemo('admin@villageapi.in','admin123')">
+          <div>
+            <div class="demo-btn-label">🔐 Admin Portal</div>
+            <div class="demo-btn-email">admin@villageapi.in</div>
+          </div>
+          <span class="badge badge-admin">Admin</span>
+        </button>
+        <button type="button" class="demo-btn" onclick="fillDemo('demo@example.com','demo123')">
+          <div>
+            <div class="demo-btn-label">👤 B2B Client (Premium)</div>
+            <div class="demo-btn-email">demo@example.com</div>
+          </div>
+          <span class="badge badge-premium">Premium</span>
+        </button>
+        <button type="button" class="demo-btn" onclick="fillDemo('free@example.com','free123')">
+          <div>
+            <div class="demo-btn-label">👤 B2B Client (Free)</div>
+            <div class="demo-btn-email">free@example.com</div>
+          </div>
+          <span class="badge badge-free">Free</span>
+        </button>
+      </div>
+
+      <div class="error-msg" id="loginError">Invalid credentials. Please try again.</div>
+
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" id="loginEmail" type="email" placeholder="you@company.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" id="loginPassword" type="password" placeholder="••••••••">
+      </div>
+      <button type="button" class="btn btn-primary" style="width:100%;justify-content:center;margin-top:8px" onclick="doLogin()">
+        Sign In
+      </button>
+      <div style="text-align:center;margin-top:16px">
+        <span class="text-dim text-sm">No account? </span>
+        <a href="javascript:void(0)" onclick="showRegister()" style="color:var(--saffron);font-size:13px">Register free</a>
+        &nbsp;|&nbsp;
+        <a href="javascript:void(0)" onclick="showScreen('landing')" style="color:var(--slate);font-size:13px">← Back</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+     SCREEN: REGISTER
+══════════════════════════════════════════════ -->
+  <div class="screen" id="screen-register">
+    <div class="login-box" style="max-width:460px">
+      <div class="login-logo">
+        <div class="login-logo-icon">🗺️</div>
+        <div class="login-title">Create Account</div>
+      </div>
+      <p class="login-subtitle">Start with 100 free API calls/day</p>
+      <div class="error-msg" id="registerError"></div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input class="form-input" id="regName" type="text" placeholder="Rahul Kumar">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Company</label>
+          <input class="form-input" id="regCompany" type="text" placeholder="Acme Corp">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" id="regEmail" type="email" placeholder="you@company.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" id="regPassword" type="password" placeholder="Min 8 characters">
+      </div>
+      <button type="button" class="btn btn-green" style="width:100%;justify-content:center;margin-top:8px" onclick="doRegister()">
+        Create Free Account
+      </button>
+      <div style="text-align:center;margin-top:16px">
+        <span class="text-dim text-sm">Already have an account? </span>
+        <a href="javascript:void(0)" onclick="showLogin()" style="color:var(--saffron);font-size:13px">Sign in</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+     SCREEN: APP
+══════════════════════════════════════════════ -->
+  <div class="screen" id="screen-app">
+
+    <!-- SIDEBAR -->
+    <nav class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-icon">🗺️</div>
+        <div class="sidebar-logo-text">Village<span>API</span></div>
+      </div>
+
+      <!-- Client nav -->
+      <div class="nav-section" id="nav-client">
+        <div class="nav-label">Dashboard</div>
+        <div class="nav-item active" onclick="showPage('overview')" data-page="overview">
+          <span class="icon">📊</span> Overview
+        </div>
+        <div class="nav-item" onclick="showPage('api-explorer')" data-page="api-explorer">
+          <span class="icon">🔌</span> API Explorer
+        </div>
+        <div class="nav-item" onclick="showPage('geo-explorer')" data-page="geo-explorer">
+          <span class="icon">🗺️</span> Data Explorer
+        </div>
+        <div class="nav-item" onclick="showPage('api-keys')" data-page="api-keys">
+          <span class="icon">🔑</span> API Keys
+        </div>
+        <div class="nav-item" onclick="showPage('settings')" data-page="settings">
+          <span class="icon">⚙️</span> Settings
+        </div>
+        <div class="nav-item" onclick="showPage('pricing')" data-page="pricing">
+          <span class="icon">💳</span> Pricing
+        </div>
+        <div class="nav-item" onclick="showPage('docs')" data-page="docs">
+          <span class="icon">📖</span> Documentation
+        </div>
+      </div>
+
+      <!-- Admin nav -->
+      <div class="nav-section" id="nav-admin" style="display:none">
+        <div class="nav-label">Administration</div>
+        <div class="nav-item active" onclick="showPage('admin-dashboard')" data-page="admin-dashboard">
+          <span class="icon">🏠</span> Dashboard
+        </div>
+        <div class="nav-item" onclick="showPage('admin-users')" data-page="admin-users">
+          <span class="icon">👥</span> Users
+        </div>
+        <div class="nav-item" onclick="showPage('admin-analytics')" data-page="admin-analytics">
+          <span class="icon">📈</span> Analytics
+        </div>
+        <div class="nav-item" onclick="showPage('admin-data')" data-page="admin-data">
+          <span class="icon">🗺️</span> Data Browser
+        </div>
+        <div class="nav-item" onclick="showPage('admin-feedback')" data-page="admin-feedback">
+          <span class="icon">💬</span> Feedback
+        </div>
+        <div class="nav-item" onclick="showPage('api-explorer')" data-page="api-explorer">
+          <span class="icon">🔌</span> API Explorer
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-card">
+          <div class="user-avatar" id="userAvatar">?</div>
+          <div class="user-info">
+            <div class="user-name" id="userName">Loading…</div>
+            <div class="user-plan" id="userPlan">free</div>
+          </div>
+          <button type="button" class="copy-btn" onclick="doLogout()" title="Logout" style="font-size:16px">⏻</button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- MAIN -->
+    <div class="main-content" id="mainContent">
+
+      <!-- PAGE: CLIENT OVERVIEW -->
+      <div id="page-overview" class="page">
+        <div class="topbar">
+          <div class="topbar-title">Overview</div>
+          <div class="topbar-actions">
+            <span class="text-dim text-sm" id="overviewDate"></span>
+          </div>
+        </div>
+        <div class="page-content">
+          <div class="stats-grid" id="clientStats">
+            <div class="stat-card orange">
+              <div class="stat-card-icon">📞</div>
+              <div class="stat-card-val" id="statToday">—</div>
+              <div class="stat-card-label">Calls Today</div>
+            </div>
+            <div class="stat-card blue">
+              <div class="stat-card-icon">📊</div>
+              <div class="stat-card-val" id="statTotal">—</div>
+              <div class="stat-card-label">Total Calls</div>
+            </div>
+            <div class="stat-card green">
+              <div class="stat-card-icon">⚡</div>
+              <div class="stat-card-val" id="statLimit">—</div>
+              <div class="stat-card-label">Daily Limit</div>
+            </div>
+            <div class="stat-card gold">
+              <div class="stat-card-icon">🗺️</div>
+              <div class="stat-card-val">564K</div>
+              <div class="stat-card-label">Villages Available</div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:20px">
+            <div class="card">
+              <div class="card-title">📊 Daily Usage</div>
+              <div id="usageBarWrap">
+                <div class="flex-between mb-16">
+                  <span class="text-sm text-dim">Today's requests</span>
+                  <span class="text-sm mono" id="usageFraction">0 / 100</span>
+                </div>
+                <div class="usage-bar-wrap">
+                  <div class="usage-bar-fill" id="usageBarFill" style="width:0%"></div>
+                </div>
+                <div class="flex-between mt-8">
+                  <span class="text-sm text-dim" id="usageRemain"></span>
+                  <a href="javascript:void(0)" onclick="showPage('pricing')" style="color:var(--saffron);font-size:12px">Upgrade →</a>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title">🔑 Your API Key</div>
+              <div class="text-sm text-dim mb-16">Use this key in the X-API-Key header</div>
+              <div class="key-display">
+                <div class="key-value" id="overviewApiKey">—</div>
+                <button type="button" class="copy-btn" onclick="copyText(document.getElementById('overviewApiKey').textContent)"
+                  title="Copy">📋</button>
+              </div>
+              <div style="margin-top:12px">
+                <button type="button" class="btn btn-ghost btn-sm" onclick="showPage('api-explorer')">Try API →</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">⚡ Quick Start</div>
+            <div class="tabs">
+              <div class="tab active" onclick="switchQSTab(this,'curl')">cURL</div>
+              <div class="tab" onclick="switchQSTab(this,'js')">JavaScript</div>
+              <div class="tab" onclick="switchQSTab(this,'python')">Python</div>
+            </div>
+            <div id="qs-curl" class="qs-tab">
+              <div class="response-body"
+                style="background:var(--navy);border:1px solid var(--border);border-radius:8px;margin:0" id="qsCurl">
+              </div>
+            </div>
+            <div id="qs-js" class="qs-tab" style="display:none">
+              <div class="response-body"
+                style="background:var(--navy);border:1px solid var(--border);border-radius:8px;margin:0" id="qsJs">
+              </div>
+            </div>
+            <div id="qs-python" class="qs-tab" style="display:none">
+              <div class="response-body"
+                style="background:var(--navy);border:1px solid var(--border);border-radius:8px;margin:0" id="qsPython">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE: API EXPLORER -->
+      <div id="page-api-explorer" class="page" style="display:none">
+        <div class="topbar">
+          <div class="topbar-title">API Explorer</div>
+          <div class="topbar-actions">
+            <span class="badge badge-active">● Live</span>
+          </div>
+        </div>
+        <div class="page-content">
+          <div class="api-explorer">
+            <div>
+              <div class="card-title" style="margin-bottom:12px">Endpoints</div>
+              <div class="endpoint-list" id="endpointList"></div>
+            </div>
+            <div>
+              <div class="card mb-24" id="explorerInputCard">
+                <div class="card-title">⚙️ Parameters</div>
+                <div id="explorerParams"></div>
+                <button type="button" class="btn btn-primary btn-sm" onclick="runExplorer()" id="explorerRunBtn">▶ Run
+                  Request</button>
+              </div>
+              <div class="response-panel">
+                <div class="response-header">
+                  <span class="card-title" style="margin:0">Response</span>
+                  <div class="response-meta">
+                    <span class="response-status" id="explorerStatus">—</span>
+                    <span class="response-ms" id="explorerMs"></span>
+                  </div>
+                </div>
+                <div class="response-body" id="explorerResponse">Click "Run Request" to see response…</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE: GEOGRAPHIC EXPLORER -->
+      <div id="page-geo-explorer" class="page" style="display:none">
+        <div class="topbar">
+          <div class="topbar-title">Geographic Data Explorer</div>
+        </div>
+        <div class="page-content">
+          <!-- BREADCRUMBS -->
+          <div class="breadcrumbs" id="explorerBreadcrumbs">
+            <span onclick="exploreRoot()">India</span>
+          </div>
+
+          <div class="card mb-24">
+            <div class="flex-between mb-16">
+              <div class="card-title" id="explorerTitle">States of India</div>
+              <div class="text-sm text-dim" id="explorerCount">29 States</div>
+            </div>
+            
+            <div class="explorer-grid" id="explorerGrid">
+              <!-- Grid items (States/Districts/Subdistricts) will be injected here -->
+            </div>
+
+            <div id="explorerTableContainer" style="display:none">
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Village Name</th>
+                      <th>Sub-District</th>
+                      <th>District</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="explorerVillagesTable"></tbody>
+                </table>
+              </div>
+              <div id="explorerPagination" class="pagination-footer"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">🔍 Quick Search</div>
+            <p class="text-sm text-dim mb-16">Jump directly to any village across India</p>
+            <div class="form-group demo-container">
+              <input class="form-input" id="globalSearchInput" placeholder="Type village name (e.g. Rampur, Koyambedu…)" autocomplete="off">
+              <div class="autocomplete-results" id="globalSearchResults"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE: API KEYS -->
+      <div id="page-api-keys" class="page" style="display:none">
+        <div class="topbar">
+          <div class="topbar-title">API Keys</div>
+        </div>
+        <div class="page-content">
+          <div class="card mb-24">
+            <div class="card-title">🔑 Your Credentials</div>
+            <p class="text-sm text-dim mb-16">Use these to authenticate API requests</p>
+            <div class="form-group">
+              <label class="form-label">API Key <span style="color:var(--saffron)">(use in X-API-Key
+                  header)</span></label>
+              <div class="key-display">
+                <div class="key-value" id="keysApiKey">—</div>
+                <button type="button" class="copy-btn"
+                  onclick="copyText(document.getElementById('keysApiKey').textContent)">📋</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">API Secret</label>
+              <div class="key-display">
+                <div class="key-value mono" id="keysApiSecret" style="filter:blur(4px);cursor:pointer"
+                  onclick="toggleSecret(this)">••••••••••••••••••••••••••••••••</div>
+                <button type="button" class="copy-btn"
+                  onclick="copyText(document.getElementById('keysApiSecret').dataset.val)">📋</button>
+              </div>
+              <div class="text-sm text-dim mt-8">Click to reveal. Keep this secret!</div>
+            </div>
+            <hr class="divider">
+            <div class="flex-between">
+              <div>
+                <div style="font-size:14px;font-weight:500">Regenerate Keys</div>
+                <div class="text-sm text-dim">This will invalidate your current keys</div>
+              </div>
+              <button type="button" class="btn btn-danger btn-sm" onclick="rotateApiKey()">🔄 Regenerate</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">📋 Usage Examples</div>
+            <div class="response-body"
+              style="background:var(--navy);border:1px solid var(--border);border-radius:8px;margin:0;font-size:12px"
+              id="keysExamples"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE: ADMIN FEEDBACK -->
+      <div id="page-admin-feedback" class="page" style="display:none">
+        <div class="topbar">
+          <div class="topbar-title">User Feedback</div>
+        </div>
+        <div class="page-content">
+          <div class="card">
+            <div class="flex-between mb-16">
+              <div class="card-title">Recent Feedback</div>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="loadAdminFeedback()">🔄 Refresh</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>User</th>
+                    <th>Rating</th>
+                    <th>Message</th>
+                    <th>Context</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody id="adminFeedbackTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="page-settings" class="page" style="display:none">
+        <div class="topbar">
+          <div class="topbar-title">Settings & Profile</div>
+        </div>
+        <div class="page-content">
+          <div class="card">
+            <h3 class="card-title">Profile Information</h3>
+            <div class="form-group">
+              <label class="form-label">Full Name</label>
+              <input type="text" id="settingsName" class="form-input" placeholder="Your Name">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Display Name (Dashboard greeting)</label>
+              <input type="text" id="settingsDisplayName" class="form-input" placeholder="e.g. Rahul">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Company</label>
+              <input type="text" id="settingsCompany" class="form-input" placeholder="Your Company">
+            </div>
+            <button type="button" class="btn btn-primary" onclick="updateProfile()">Save Changes</button>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">Preferences</h3>
+            <div class="form-group">
+              <label class="form-label">Notification Level</label>
+              <select class="form-select" id="settingsNotifPrefs">
+                <option value="all">All Alerts (Quota, System, Security)</option>
+                <option value="quota">Quota Warnings Only</option>
+                <option value="none">Disable All Notifications</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Default Page Size</label>
+              <select class="form-select" id="settingsPageSize">
+                <option value="10">10 results per page</option>
+                <option value="20">20 results per page</option>
+                <option value="50">50 results per page</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-secondary" onclick="updatePreferences()">Update Preferences</button>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">API Security</h3>
+            <div class="text-sm text-dim mb-8">Current API Key: <span id="settingsMaskedKey">••••••••••••••••</span></div>
+            <div class="text-sm text-dim mb-16" id="settingsLastLogin">Last login: Never</div>
+            <button type="button" class="btn btn-danger" onclick="rotateApiKey()">Rotate API Key</button>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">Data Export</h3>
+            <p class="text-dim text-sm" style="margin-bottom:16px">Download a CSV of your recent API requests for your own analytics.</p>
+            <button type="button" class="btn btn-secondary" onclick="exportLogs()">Download API Logs (CSV)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE: PRICING -->
+      <div id="page-pricing" class="page" style="display:none">
+        <div class="topbar">
+          <div class="topbar-title">Pricing Plans</div>
+        </div>
+        <div class="page-content">
+          <div style="text-align:center;margin-bottom:32px">
+            <h2 style="font-family:'Calibri', 'Segoe UI', 'Helvetica Neue', 'Arial',sans-serif;font-size:28px;font-weight:800;margin-bottom:8px">Simple,
+              Transparent Pricing</h2>
+            <p class="text-dim">Scale as your business grows. No hidden fees.</p>
+          </div>
+          <div class="plans-grid">
+            <div class="plan-card">
+              <div class="plan-name">Free</div>
+              <div class="plan-price">₹0 <span>/ month</span></div>
+              <div class="plan-desc">Perfect for testing & prototyping</div>
+              <ul class="plan-features">
+                <li>100 API calls/day</li>
+                <li>10 results per page</li>
+                <li>All endpoints access</li>
+                <li>Community support</li>
+              </ul>
+              <button type="button" class="btn btn-ghost" style="width:100%;justify-content:center">Current Plan</button>
+            </div>
+            <div class="plan-card popular">
+              <div class="plan-name">Premium</div>
+              <div class="plan-price">₹999 <span>/ month</span></div>
+              <div class="plan-desc">For growing startups</div>
+              <ul class="plan-features">
+                <li>10,000 API calls/day</li>
+                <li>50 results per page</li>
+                <li>All endpoints access</li>
+                <li>Email support</li>
+                <li>Usage analytics</li>
+              </ul>
+              <button type="button" class="btn btn-primary" style="width:100%;justify-content:center"
+                onclick="toast('Contact sales@villageapi.in to upgrade','info')">Upgrade →</button>
+            </div>
+            <div class="plan-card">
+              <div class="plan-name">Pro</div>
+              <div class="plan-price">₹2,999 <span>/ month</span></div>
+              <div class="plan-desc">For established businesses</div>
+              <ul class="plan-features">
+                <li>1,00,000 API calls/day</li>
+                <li>100 results per page</li>
+                <li>Priority support</li>
+                <li>SLA guarantee</li>
+                <li>Custom integrations</li>
+              </ul>
+              <button type="button" class="btn btn-secondary" style="width:100%;justify-content:center"
+                onclick="toast('Contact sales@villageapi.in to upgrade','info')">Upgrade →</button>
+            </div>
+            <div class="plan-card">
+              <div class="plan-name">Unlimited</div>
+              <div class="plan-price">₹9,999 <span>/ month</span></div>
+              <div class="plan-desc">For enterprise scale</div>
+              <ul class="plan-features">
+                <li>Unlimited API calls</li>
+                <li>200 results per page</li>
+                <li>Dedicated support</li>
+                <li>Custom SLA</li>
+                <li>On-premise option</li>
+              </ul>
+              <button type="button" class="btn btn-secondary" style="width:100%;justify-content:center"
+                onclick="toast('Contact enterprise@villageapi.in','info')">Contact Sales</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE: DOCS -->
+      <div id="page-docs" class="page" style="display:none">
+        <div class="topbar">
+          <div class="topbar-title">Documentation</div>
+        </div>
+        <div class="page-content">
+          <div class="grid-2">
+            <div>
+              <div class="card mb-24">
+                <div class="card-title">🔐 Authentication</div>
+                <p class="text-sm text-dim mb-16">All API requests require an API key passed in the <code
+                    style="color:var(--saffron)">X-API-Key</code> header.</p>
+                <div class="response-body"
+                  style="background:var(--navy);border:1px solid var(--border);border-radius:8px;margin:0;font-size:12px">
+                  GET /api/v1/states
+                  X-API-Key: ak_cli_your_key_here</div>
+              </div>
+              <div class="card mb-24">
+                <div class="card-title">📍 Address Format</div>
+                <p class="text-sm text-dim mb-16">All village addresses follow this standardized format:</p>
+                <div
+                  style="background:var(--saffron-dim);border:1px solid var(--saffron);border-radius:8px;padding:12px;font-size:13px;font-family:'JetBrains Mono',monospace">
+                  Area Name, Sub-District, District, State, India
+                </div>
+                <p class="text-sm text-dim mt-8">Example: Koyambedu, Ambattur, Chennai, Tamil Nadu, India</p>
+              </div>
+              <div class="card">
+                <div class="card-title">⚡ Rate Limits</div>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Plan</th>
+                      <th>Daily</th>
+                      <th>Per Page</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><span class="badge badge-free">free</span></td>
+                      <td>100</td>
+                      <td>10</td>
+                    </tr>
+                    <tr>
+                      <td><span class="badge badge-premium">premium</span></td>
+                      <td>10,000</td>
+                      <td>50</td>
+                    </tr>
+                    <tr>
+                      <td><span class="badge badge-pro">pro</span></td>
+                      <td>1,00,000</td>
+                      <td>100</td>
+                    </tr>
+                    <tr>
+                      <td><span class="badge badge-unlimited">unlimited</span></td>
+                      <td>∞</td>
+                      <td>200</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div>
+              <div class="card mb-24">
+                <div class="card-title">📡 Endpoints Reference</div>
+                <div style="font-size:13px;line-height:2">
+                  <div class="flex-between" style="padding:8px 0;border-bottom:1px solid var(--border)">
+                    <span><span class="method-badge method-get">GET</span> <code>/api/v1/states</code></span>
+                    <span class="text-dim">All states</span>
+                  </div>
+                  <div class="flex-between" style="padding:8px 0;border-bottom:1px solid var(--border)">
+                    <span><span class="method-badge method-get">GET</span> <code>/states/:id/districts</code></span>
+                    <span class="text-dim">Districts by state</span>
+                  </div>
+                  <div class="flex-between" style="padding:8px 0;border-bottom:1px solid var(--border)">
+                    <span><span class="method-badge method-get">GET</span>
+                      <code>/districts/:id/subdistricts</code></span>
+                    <span class="text-dim">Sub-districts</span>
+                  </div>
+                  <div class="flex-between" style="padding:8px 0;border-bottom:1px solid var(--border)">
+                    <span><span class="method-badge method-get">GET</span>
+                      <code>/subdistricts/:id/villages</code></span>
+                    <span class="text-dim">Villages</span>
+                  </div>
+                  <div class="flex-between" style="padding:8px 0;border-bottom:1px solid var(--border)">
+                    <span><span class="method-badge method-get">GET</span> <code>/villages/search?q=</code></span>
+                    <span class="text-dim">Search</span>
+                  </div>
+                  <div class="flex-between" style="padding:8px 0;border-bottom:1px solid var(--border)">
+                    <span><span class="method-badge method-get">GET</span> <code>/villages/autocomplete?q=</code></span>
+                    <span class="text-dim">Autocomplete</span>
+                  </div>
+                  <div class="flex-between" style="padding:8px 0;border-bottom:1px solid var(--border)">
+                    <span><span class="method-badge method-get">GET</span> <code>/villages/:id</code></span>
+                    <span class="text-dim">Village detail</span>
+                  </div>
+                  <div class="flex-between" style="padding:8px 0;border-bottom:1px solid var(--border)">
+                    <span><span class="method-badge method-post">POST</span> <code>/auth/login</code></span>
+                    <span class="text-dim">Login</span>
+                  </div>
+                  <div class="flex-between" style="padding:8px 0">
+                    <span><span class="method-badge method-get">GET</span> <code>/profile</code></span>
+                    <span class="text-dim">Your profile & usage</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE: ADMIN DASHBOARD -->
+      <div id="page-admin-dashboard" class="page" style="display:none">
+        <div class="topbar">
+          <div class="topbar-title">Admin Dashboard</div>
+          <div class="topbar-actions">
+            <span class="badge badge-admin">Admin</span>
+          </div>
+        </div>
+        <div class="page-content">
+          <div class="stats-grid">
+            <div class="stat-card orange">
+              <div class="stat-card-icon">🗺️</div>
+              <div class="stat-card-val" id="adm-villages">—</div>
+              <div class="stat-card-label">Villages</div>
+            </div>
+            <div class="stat-card blue">
+              <div class="stat-card-icon">👥</div>
+              <div class="stat-card-val" id="adm-users">—</div>
+              <div class="stat-card-label">B2B Users</div>
+            </div>
+            <div class="stat-card green">
+              <div class="stat-card-icon">📞</div>
+              <div class="stat-card-val" id="adm-today">—</div>
+              <div class="stat-card-label">Requests Today</div>
+            </div>
+            <div class="stat-card gold">
+              <div class="stat-card-icon">📊</div>
+              <div class="stat-card-val" id="adm-total">—</div>
+              <div class="stat-card-label">Total Requests</div>
+            </div>
+            <div class="stat-card orange">
+              <div class="stat-card-icon">🏛️</div>
+              <div class="stat-card-val" id="adm-states">—</div>
+              <div class="stat-card-label">States</div>
+            </div>
+            <div class="stat-card blue">
+              <div class="stat-card-icon">🏙️</div>
+              <div class="stat-card-val" id="adm-districts">—</div>
+              <div class="stat-card-label">Districts</div>
+            </div>
+          </div>
+
+          <div class="grid-2 mb-24">
+            <div class="card">
+              <div class="card-title">📦 Plan Distribution</div>
+              <div id="planDistro" style="font-size:14px"></div>
+            </div>
+            <div class="card">
+              <div class="card-title">📈 Requests (Last 7 Days)</div>
+              <div class="bar-chart" id="dailyChart"></div>
+            </div>
+          </div>
+
+          <div class="grid-2 mb-24">
+            <div class="card">
+              <div class="card-title">📢 System Broadcast</div>
+              <p class="text-sm text-dim mb-16">Send a real-time notification to all active users.</p>
+              <div class="form-group">
+                <textarea class="form-input" id="broadcastMessage" rows="2" placeholder="Enter announcement message…"></textarea>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" onclick="sendBroadcast()">Send Announcement</button>
+            </div>
+            <div class="card">
+              <div class="card-title">🔥 Top Endpoints</div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Endpoint</th>
+                      <th>Requests</th>
+                      <th>Avg ms</th>
+                    </tr>
+                  </thead>
+                  <tbody id="topEndpointsTable"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE: ADMIN USERS -->
+      <div id="page-admin-users" class="page" style="display:none">
+        <div class="topbar">
+          <div class="topbar-title">User Management</div>
+          <div class="topbar-actions">
+            <input class="form-input" style="width:220px" placeholder="🔍 Search users…"
+              oninput="filterUsers(this.value)" id="userSearch">
+          </div>
+        </div>
+        <div class="page-content">
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>User</th>
+                    <th>Company</th>
+                    <th>Plan</th>
+                    <th>Status</th>
+                    <th>Calls Today</th>
+                    <th>Total Calls</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="usersTableBody"></tbody>
+              </table>
+            </div>
+            <div id="usersPagination"
+              style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;align-items:center;font-size:13px;color:var(--slate)">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE: ADMIN ANALYTICS -->
+      <div id="page-admin-analytics" class="page" style="display:none">
+        <div class="topbar">
+          <div class="topbar-title">Analytics</div>
+        </div>
+        <div class="page-content">
+          <div class="grid-2 mb-24">
+            <div class="card">
+              <div class="card-title">📈 Daily Requests (7 Days)</div>
+              <div class="bar-chart" id="analyticsChart"></div>
+            </div>
+            <div class="card">
+              <div class="card-title">👤 Top Users by Volume</div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Email</th>
+                      <th>Plan</th>
+                      <th>Calls</th>
+                    </tr>
+                  </thead>
+                  <tbody id="topUsersTable"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">🔌 Endpoint Performance</div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Endpoint</th>
+                    <th>Total Requests</th>
+                    <th>Avg Response</th>
+                    <th>Health</th>
+                  </tr>
+                </thead>
+                <tbody id="endpointPerfTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE: ADMIN DATA BROWSER -->
+      <div id="page-admin-data" class="page" style="display:none">
+        <div class="topbar">
+          <div class="topbar-title">Data Browser</div>
+        </div>
+        <div class="page-content">
+          <div class="card mb-24">
+            <div class="card-title">🔍 Search Villages</div>
+            <div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap">
+              <div class="form-group" style="flex:2;margin:0">
+                <label class="form-label">Village Name</label>
+                <input class="form-input" id="dataBrowserQ" placeholder="e.g. Rampur, Nagar…"
+                  onkeyup="if(event.key==='Enter') dataBrowserSearch()">
+              </div>
+              <div class="form-group" style="flex:1;margin:0">
+                <label class="form-label">State Filter</label>
+                <select class="form-select" id="dataBrowserState">
+                  <option value="">All States</option>
+                </select>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" onclick="dataBrowserSearch()"
+                style="margin-bottom:0;height:42px">Search</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Village</th>
+                    <th>Sub-District</th>
+                    <th>District</th>
+                    <th>State</th>
+                    <th>Formatted Address</th>
+                  </tr>
+                </thead>
+                <tbody id="dataBrowserResults">
+                  <tr>
+                    <td colspan="6" style="text-align:center;color:var(--slate);padding:40px">Search for villages above
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div id="dataBrowserPagination"
+              style="display:flex;gap:8px;margin-top:16px;align-items:center;justify-content:space-between;font-size:13px;color:var(--slate)">
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /main-content -->
+  </div><!-- /screen-app -->
+
+  <!-- EDIT USER MODAL -->
+  <div class="modal-overlay" id="editUserModal">
+    <div class="modal">
+      <div class="modal-title">✏️ Edit User</div>
+      <input type="hidden" id="editUserId">
+      <div class="form-group">
+        <label class="form-label">Name</label>
+        <input class="form-input" id="editName">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Plan</label>
+        <select class="form-select" id="editPlan">
+          <option value="free">Free</option>
+          <option value="premium">Premium</option>
+          <option value="pro">Pro</option>
+          <option value="unlimited">Unlimited</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Status</label>
+        <select class="form-select" id="editStatus">
+          <option value="1">Active</option>
+          <option value="0">Suspended</option>
+        </select>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal('editUserModal')">Cancel</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="saveUser()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING FEEDBACK BUTTON -->
+  <button type="button" class="feedback-fab" onclick="openModal('feedbackModal')" title="Submit Feedback">💬</button>
+
+  <!-- FEEDBACK MODAL -->
+  <div class="modal-overlay" id="feedbackModal">
+    <div class="modal">
+      <div class="modal-title">💬 Share your Feedback</div>
+      <p class="text-sm text-dim mb-16">How is your experience with the VillageAPI? We'd love to hear from you!</p>
+      
+      <div class="form-group">
+        <label class="form-label">Rating</label>
+        <div class="star-rating" id="feedbackStars">
+          <span data-val="1">⭐</span>
+          <span data-val="2">⭐</span>
+          <span data-val="3">⭐</span>
+          <span data-val="4">⭐</span>
+          <span data-val="5">⭐</span>
+        </div>
+        <input type="hidden" id="feedbackRating" value="5">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Your Message</label>
+        <textarea class="form-input" id="feedbackMessage" rows="4" placeholder="Tell us what you like or what we can improve…"></textarea>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal('feedbackModal')">Cancel</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="submitFeedback()">Send Feedback</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+</body>
+
+</html>

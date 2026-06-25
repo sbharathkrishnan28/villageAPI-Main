@@ -1,0 +1,3 @@
+admin_api_key=ak_adm_e591c725586c77324896855c
+demo_api_key=ak_cli_668026a0536dfd10f7d0f858
+free_api_key=ak_cli_43e46d7809803ff2cc76e5c8

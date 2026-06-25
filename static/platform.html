@@ -1,0 +1,3009 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VillageAPI — India's Village Data Platform</title>
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🗺️</text></svg>">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --saffron: #FF6B2B;
+      --saffron-dim: #FF6B2B22;
+      --green: #138808;
+      --green-dim: #13880814;
+      --navy: #0B1437;
+      --navy-mid: #132050;
+      --navy-soft: #1E2F5C;
+      --slate: #8B9BC8;
+      --slate-dim: #8B9BC818;
+      --white: #F4F6FF;
+      --white-pure: #FFFFFF;
+      --gold: #FFB930;
+      --red-err: #FF4545;
+      --card-bg: #0F1A40;
+      --border: #1E2F5C;
+      --text-dim: #5A6A9A;
+      --radius: 12px;
+      --radius-lg: 18px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--navy);
+      color: var(--white);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── SCREEN MANAGEMENT ── */
+    .screen {
+      display: none;
+      min-height: 100vh;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* ── LANDING ── */
+    #screen-landing {
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(ellipse 80% 60% at 50% -10%, #1E2F6C 0%, var(--navy) 70%);
+    }
+
+    .landing-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 60px 60px;
+      opacity: 0.3;
+      pointer-events: none;
+    }
+
+    .landing-glow {
+      position: absolute;
+      width: 600px;
+      height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #FF6B2B18 0%, transparent 70%);
+      top: -200px;
+      left: 50%;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .landing-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      max-width: 860px;
+      padding: 40px 24px;
+      animation: fadeUp 0.8s ease both;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .landing-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--saffron-dim);
+      border: 1px solid var(--saffron);
+      color: var(--saffron);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 6px 16px;
+      border-radius: 100px;
+      margin-bottom: 28px;
+    }
+
+    .landing-badge .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--saffron);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 0.5;
+        transform: scale(1.3);
+      }
+    }
+
+    .landing-title {
+      font-family: 'Calibri', 'Segoe UI', 'Helvetica Neue', 'Arial', sans-serif;
+      font-size: clamp(40px, 7vw, 88px);
+      font-weight: 800;
+      line-height: 1.0;
+      letter-spacing: -0.03em;
+      margin-bottom: 24px;
+    }
+
+    .landing-title .saffron {
+      color: var(--saffron);
+    }
+
+    .landing-title .green {
+      color: #4ADE80;
+    }
+
+    .landing-sub {
+      font-size: 18px;
+      color: var(--slate);
+      max-width: 580px;
+      margin: 0 auto 16px;
+      line-height: 1.7;
+      font-weight: 300;
+    }
+
+    .landing-stats {
+      display: flex;
+      gap: 40px;
+      justify-content: center;
+      margin: 36px 0;
+      flex-wrap: wrap;
+    }
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-num {
+      font-family: 'Calibri', 'Segoe UI', 'Helvetica Neue', 'Arial', sans-serif;
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--white-pure);
+    }
+
+    .stat-num .accent {
+      color: var(--saffron);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--slate);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-top: 2px;
+    }
+
+    .landing-cta {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 28px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s ease;
+      font-family: 'Outfit', sans-serif;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--saffron);
+      color: #fff;
+      box-shadow: 0 4px 20px #FF6B2B44;
+    }
+
+    .btn-primary:hover {
+      background: #ff7d42;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 28px #FF6B2B55;
+    }
+
+    .btn-secondary {
+      background: var(--navy-soft);
+      color: var(--white);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--navy-mid);
+      border-color: var(--slate);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--slate);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover {
+      color: var(--white);
+      border-color: var(--slate);
+    }
+
+    .btn-danger {
+      background: var(--red-err);
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 7px 16px;
+      font-size: 13px;
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: #fff;
+      box-shadow: 0 4px 16px #13880844;
+    }
+
+    .btn-green:hover {
+      background: #19a50a;
+      transform: translateY(-1px);
+    }
+
+    .landing-code-preview {
+      margin-top: 48px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      text-align: left;
+      max-width: 540px;
+      margin-left: auto;
+      margin-right: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .code-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .code-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    .code-dot:nth-child(1) {
+      background: #FF5F57;
+    }
+
+    .code-dot:nth-child(2) {
+      background: #FFBD2E;
+    }
+
+    .code-dot:nth-child(3) {
+      background: #28C840;
+    }
+
+    .c-green {
+      color: #4ADE80;
+    }
+
+    .c-orange {
+      color: var(--saffron);
+    }
+
+    .c-blue {
+      color: #7DD3FC;
+    }
+
+    .c-gray {
+      color: var(--slate);
+    }
+
+    .c-gold {
+      color: var(--gold);
+    }
+
+    .c-white {
+      color: var(--white-pure);
+    }
+
+    /* ── APP SHELL ── */
+    #screen-app {
+      flex-direction: row;
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: 240px;
+      flex-shrink: 0;
+      background: var(--card-bg);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 20px 0;
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100vh;
+      z-index: 100;
+      transition: transform 0.3s ease;
+    }
+
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 20px 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .sidebar-logo-icon {
+      width: 34px;
+      height: 34px;
+      background: var(--saffron);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .sidebar-logo-text {
+      font-family: 'Calibri', 'Segoe UI', 'Helvetica Neue', 'Arial', sans-serif;
+      font-weight: 700;
+      font-size: 17px;
+    }
+
+    .sidebar-logo-text span {
+      color: var(--saffron);
+    }
+
+    .nav-section {
+      padding: 0 12px;
+      margin-bottom: 8px;
+    }
+
+    .nav-label {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-dim);
+      padding: 0 8px;
+      margin-bottom: 4px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      color: var(--slate);
+      font-size: 14px;
+      font-weight: 400;
+      transition: all 0.15s ease;
+      border: 1px solid transparent;
+    }
+
+    .nav-item:hover {
+      background: var(--slate-dim);
+      color: var(--white);
+    }
+
+    .nav-item.active {
+      background: var(--saffron-dim);
+      color: var(--saffron);
+      border-color: #FF6B2B33;
+      font-weight: 500;
+    }
+
+    .nav-item .icon {
+      font-size: 16px;
+      width: 20px;
+      text-align: center;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 16px 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .user-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .user-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--saffron), #FF9A00);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .user-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .user-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--white);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .user-plan {
+      font-size: 11px;
+      color: var(--slate);
+      text-transform: capitalize;
+    }
+
+    /* ── MAIN CONTENT ── */
+    .main-content {
+      margin-left: 240px;
+      flex: 1;
+      min-height: 100vh;
+      background: var(--navy);
+      overflow-y: auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 28px;
+      border-bottom: 1px solid var(--border);
+      background: var(--navy);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(10px);
+    }
+
+    .topbar-title {
+      font-family: 'Calibri', 'Segoe UI', 'Helvetica Neue', 'Arial', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .page-content {
+      padding: 28px;
+    }
+
+    /* ── CARDS ── */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+    }
+
+    .card-title {
+      font-family: 'Calibri', 'Segoe UI', 'Helvetica Neue', 'Arial', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ── STAT CARDS ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      border-radius: 2px 2px 0 0;
+    }
+
+    .stat-card.orange::before {
+      background: var(--saffron);
+    }
+
+    .stat-card.green::before {
+      background: #4ADE80;
+    }
+
+    .stat-card.blue::before {
+      background: #7DD3FC;
+    }
+
+    .stat-card.gold::before {
+      background: var(--gold);
+    }
+
+    .stat-card-icon {
+      font-size: 24px;
+      margin-bottom: 12px;
+    }
+
+    .stat-card-val {
+      font-family: 'Calibri', 'Segoe UI', 'Helvetica Neue', 'Arial', sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .stat-card-label {
+      font-size: 12px;
+      color: var(--slate);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* ── TABLE ── */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    thead th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--slate);
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.1s;
+    }
+
+    tbody tr:hover {
+      background: var(--slate-dim);
+    }
+
+    tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    td {
+      padding: 12px 16px;
+      color: var(--white);
+      vertical-align: middle;
+    }
+
+    /* ── BADGES ── */
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 100px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .badge-free {
+      background: var(--slate-dim);
+      color: var(--slate);
+    }
+
+    .badge-premium {
+      background: #7DD3FC22;
+      color: #7DD3FC;
+    }
+
+    .badge-pro {
+      background: #A78BFA22;
+      color: #A78BFA;
+    }
+
+    .badge-unlimited {
+      background: var(--saffron-dim);
+      color: var(--saffron);
+    }
+
+    .badge-active {
+      background: var(--green-dim);
+      color: #4ADE80;
+    }
+
+    .badge-inactive {
+      background: #FF454522;
+      color: var(--red-err);
+    }
+
+    .badge-admin {
+      background: var(--gold);
+      color: var(--navy);
+    }
+
+    /* ── FORMS ── */
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--slate);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+
+    .form-input,
+    .form-select {
+      width: 100%;
+      background: var(--navy-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--white);
+      font-family: 'Outfit', sans-serif;
+      font-size: 14px;
+      padding: 10px 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-input:focus,
+    .form-select:focus {
+      border-color: var(--saffron);
+    }
+
+    .form-select option {
+      background: var(--navy-mid);
+    }
+
+    .form-input.mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+    }
+
+    /* ── API EXPLORER ── */
+    .api-explorer {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .endpoint-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .endpoint-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      transition: all 0.15s;
+      background: var(--card-bg);
+    }
+
+    .endpoint-item:hover,
+    .endpoint-item.active {
+      border-color: var(--saffron);
+      background: var(--saffron-dim);
+    }
+
+    .method-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .method-get {
+      background: #4ADE8022;
+      color: #4ADE80;
+    }
+
+    .method-post {
+      background: #FFB93022;
+      color: var(--gold);
+    }
+
+    .endpoint-path {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--white);
+      word-break: break-all;
+      line-height: 1.4;
+    }
+
+    .response-panel {
+      background: var(--navy);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .response-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--card-bg);
+    }
+
+    .response-meta {
+      display: flex;
+      gap: 16px;
+      font-size: 12px;
+    }
+
+    .response-status {
+      color: #4ADE80;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+    }
+
+    .response-ms {
+      color: var(--slate);
+    }
+
+    .response-body {
+      padding: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      line-height: 1.7;
+      max-height: 400px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+      color: #E2E8FF;
+    }
+
+    /* ── AUTOCOMPLETE DEMO ── */
+    .demo-container {
+      position: relative;
+    }
+
+    .autocomplete-results {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      z-index: 200;
+      max-height: 280px;
+      overflow-y: auto;
+      box-shadow: 0 8px 32px #00000050;
+      display: none;
+    }
+
+    .autocomplete-results.open {
+      display: block;
+    }
+
+    .autocomplete-item {
+      padding: 10px 14px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.1s;
+    }
+
+    .autocomplete-item:last-child {
+      border-bottom: none;
+    }
+
+    .autocomplete-item:hover {
+      background: var(--slate-dim);
+    }
+
+    .autocomplete-item-name {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .autocomplete-item-addr {
+      font-size: 12px;
+      color: var(--slate);
+      margin-top: 2px;
+    }
+
+    /* ── CHARTS (CSS) ── */
+    .bar-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      height: 120px;
+      padding-top: 8px;
+    }
+
+    .bar-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .bar {
+      width: 100%;
+      background: var(--saffron);
+      border-radius: 4px 4px 0 0;
+      min-height: 4px;
+      transition: height 0.5s ease;
+      opacity: 0.85;
+    }
+
+    .bar:hover {
+      opacity: 1;
+    }
+
+    .bar-label {
+      font-size: 10px;
+      color: var(--slate);
+      text-align: center;
+    }
+
+    .bar-val {
+      font-size: 10px;
+      color: var(--white);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* ── PLAN CARDS ── */
+    .plans-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .plan-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      position: relative;
+      transition: border-color 0.2s;
+    }
+
+    .plan-card:hover {
+      border-color: var(--saffron);
+    }
+
+    .plan-card.popular {
+      border-color: var(--saffron);
+    }
+
+    .plan-card.popular::after {
+      content: 'POPULAR';
+      position: absolute;
+      top: -10px;
+      right: 16px;
+      background: var(--saffron);
+      color: white;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      padding: 2px 10px;
+      border-radius: 100px;
+    }
+
+    .plan-name {
+      font-family: 'Calibri', 'Segoe UI', 'Helvetica Neue', 'Arial', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .plan-price {
+      font-family: 'Calibri', 'Segoe UI', 'Helvetica Neue', 'Arial', sans-serif;
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--saffron);
+      margin: 12px 0 4px;
+    }
+
+    .plan-price span {
+      font-size: 14px;
+      color: var(--slate);
+      font-weight: 400;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .plan-desc {
+      font-size: 13px;
+      color: var(--slate);
+      margin-bottom: 16px;
+    }
+
+    .plan-features {
+      list-style: none;
+      font-size: 13px;
+      margin-bottom: 20px;
+    }
+
+    .plan-features li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 0;
+      color: var(--white);
+    }
+
+    .plan-features li::before {
+      content: '✓';
+      color: #4ADE80;
+      font-weight: 700;
+    }
+
+    /* ── TABS ── */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .tab {
+      padding: 10px 20px;
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--slate);
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .tab:hover {
+      color: var(--white);
+    }
+
+    .tab.active {
+      color: var(--saffron);
+      border-bottom-color: var(--saffron);
+      font-weight: 500;
+    }
+
+    /* ── USAGE BAR ── */
+    .usage-bar-wrap {
+      background: var(--navy);
+      border-radius: 6px;
+      height: 8px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .usage-bar-fill {
+      height: 100%;
+      border-radius: 6px;
+      background: linear-gradient(90deg, var(--saffron), var(--gold));
+      transition: width 0.6s ease;
+    }
+
+    /* ── MODALS ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #00000090;
+      backdrop-filter: blur(6px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      max-width: 480px;
+      width: 100%;
+      animation: slideIn 0.2s ease;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: scale(0.95);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .modal-title {
+      font-family: 'Calibri', 'Segoe UI', 'Helvetica Neue', 'Arial', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 20px;
+    }
+
+    /* ── LOGIN SCREEN ── */
+    #screen-login,
+    #screen-register {
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(ellipse 80% 60% at 50% -10%, #1E2F6C 0%, var(--navy) 70%);
+    }
+
+    .login-box {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 36px;
+      width: 100%;
+      max-width: 420px;
+      animation: fadeUp 0.5s ease;
+    }
+
+    .login-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .login-logo-icon {
+      width: 42px;
+      height: 42px;
+      background: var(--saffron);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+
+    .login-title {
+      font-family: 'Calibri', 'Segoe UI', 'Helvetica Neue', 'Arial', sans-serif;
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .login-title span {
+      color: var(--saffron);
+    }
+
+    .login-subtitle {
+      font-size: 13px;
+      color: var(--slate);
+      margin-bottom: 24px;
+    }
+
+    .demo-accounts {
+      background: var(--navy);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 20px;
+    }
+
+    .demo-label {
+      font-size: 11px;
+      color: var(--slate);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+    }
+
+    .demo-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-bottom: 4px;
+      transition: background 0.1s;
+      border: none;
+      width: 100%;
+      background: transparent;
+      color: var(--white);
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .demo-btn:hover {
+      background: var(--slate-dim);
+    }
+
+    .demo-btn-label {
+      font-size: 13px;
+    }
+
+    .demo-btn-email {
+      font-size: 11px;
+      color: var(--slate);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .error-msg {
+      background: #FF454520;
+      border: 1px solid var(--red-err);
+      color: var(--red-err);
+      font-size: 13px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .error-msg.show {
+      display: block;
+    }
+
+    /* ── TOAST ── */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 260px;
+      animation: slideInRight 0.3s ease;
+      box-shadow: 0 4px 24px #00000060;
+    }
+
+    @keyframes slideInRight {
+      from {
+        opacity: 0;
+        transform: translateX(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .toast-success {
+      border-left: 3px solid #4ADE80;
+    }
+
+    .toast-error {
+      border-left: 3px solid var(--red-err);
+    }
+
+    .toast-info {
+      border-left: 3px solid #7DD3FC;
+    }
+
+    /* ── API KEYS DISPLAY ── */
+    .key-display {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--navy);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+    }
+
+    .key-value {
+      flex: 1;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--white);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .copy-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--slate);
+      font-size: 14px;
+      padding: 2px;
+      transition: color 0.2s;
+      flex-shrink: 0;
+    }
+
+    .copy-btn:hover {
+      color: var(--white);
+    }
+
+    /* ── GRID HELPERS ── */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+
+      .grid-2,
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
+
+      .api-explorer {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 20px 0;
+    }
+
+    .text-dim {
+      color: var(--slate);
+    }
+
+    .text-sm {
+      font-size: 13px;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+    }
+
+    .gap-8 {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .flex-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .mb-16 {
+      margin-bottom: 16px;
+    }
+
+    .mb-24 {
+      margin-bottom: 24px;
+    }
+
+    .mt-8 {
+      margin-top: 8px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- TOAST -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- ══════════════════════════════════════════════
+     SCREEN: LANDING
+══════════════════════════════════════════════ -->
+  <div class="screen active" id="screen-landing">
+    <div class="landing-grid"></div>
+    <div class="landing-glow"></div>
+    <div class="landing-content">
+      <div class="landing-badge">
+        <span class="dot"></span>
+        Live · 564,398 Villages · 29 States
+      </div>
+      <h1 class="landing-title">
+        India's Village Data<br>
+        <span class="saffron">API</span> Infrastructure
+      </h1>
+      <p class="landing-sub">
+        Production-grade REST API for complete Indian village-level geographical data. Hierarchical, normalized, and
+        ready for your drop-downs.
+      </p>
+      <div class="landing-stats">
+        <div class="stat-item">
+          <div class="stat-num">5<span class="accent">64K</span></div>
+          <div class="stat-label">Villages</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">5<span class="accent">,3</span>55</div>
+          <div class="stat-label">Sub-Districts</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">5<span class="accent">30</span></div>
+          <div class="stat-label">Districts</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">2<span class="accent">9</span></div>
+          <div class="stat-label">States</div>
+        </div>
+      </div>
+      <div class="landing-code-preview">
+        <div class="code-bar">
+          <div class="code-dot"></div>
+          <div class="code-dot"></div>
+          <div class="code-dot"></div>
+        </div>
+        <div><span class="c-gray"># Autocomplete villages instantly</span></div>
+        <div><span class="c-blue">GET</span> <span class="c-orange">/api/v1/villages/autocomplete</span><span
+            class="c-white">?q=</span><span class="c-green">Koyambedu</span></div>
+        <div>&nbsp;</div>
+        <div><span class="c-gray">{</span></div>
+        <div>&nbsp; <span class="c-blue">"suggestions"</span><span class="c-gray">: [{</span></div>
+        <div>&nbsp;&nbsp;&nbsp; <span class="c-blue">"label"</span><span class="c-gray">:</span> <span
+            class="c-green">"Koyambedu"</span><span class="c-gray">,</span></div>
+        <div>&nbsp;&nbsp;&nbsp; <span class="c-blue">"formatted_address"</span><span class="c-gray">:</span> <span
+            class="c-green">"Koyambedu, Ambattur, Chennai, Tamil Nadu, India"</span></div>
+        <div>&nbsp; <span class="c-gray">}]</span></div>
+        <div><span class="c-gray">}</span></div>
+      </div>
+      <div class="landing-cta" style="margin-top:32px">
+        <button class="btn btn-primary" onclick="showLogin('client')">🚀 Get Started Free</button>
+        <button class="btn btn-secondary" onclick="showLogin('admin')">⚙️ Admin Portal</button>
+        <button class="btn btn-ghost" onclick="goToPricing()">View Pricing</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+     SCREEN: LOGIN
+══════════════════════════════════════════════ -->
+  <div class="screen" id="screen-login">
+    <div class="login-box">
+      <div class="login-logo">
+        <div class="login-logo-icon">🗺️</div>
+        <div class="login-title">Village<span>API</span></div>
+      </div>
+      <p class="login-subtitle">Sign in to your account</p>
+
+      <div class="demo-accounts">
+        <div class="demo-label">Quick Demo Login</div>
+        <button class="demo-btn" onclick="fillDemo('admin@villageapi.in','admin123')">
+          <div>
+            <div class="demo-btn-label">🔐 Admin Portal</div>
+            <div class="demo-btn-email">admin@villageapi.in</div>
+          </div>
+          <span class="badge badge-admin">Admin</span>
+        </button>
+        <button class="demo-btn" onclick="fillDemo('demo@example.com','demo123')">
+          <div>
+            <div class="demo-btn-label">👤 B2B Client (Premium)</div>
+            <div class="demo-btn-email">demo@example.com</div>
+          </div>
+          <span class="badge badge-premium">Premium</span>
+        </button>
+        <button class="demo-btn" onclick="fillDemo('free@example.com','free123')">
+          <div>
+            <div class="demo-btn-label">👤 B2B Client (Free)</div>
+            <div class="demo-btn-email">free@example.com</div>
+          </div>
+          <span class="badge badge-free">Free</span>
+        </button>
+      </div>
+
+      <div class="error-msg" id="loginError">Invalid credentials. Please try again.</div>
+
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" id="loginEmail" type="email" placeholder="you@company.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" id="loginPassword" type="password" placeholder="••••••••">
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:8px" onclick="doLogin()">
+        Sign In
+      </button>
+      <div style="text-align:center;margin-top:16px">
+        <span class="text-dim text-sm">No account? </span>
+        <a href="#" onclick="showRegister()" style="color:var(--saffron);font-size:13px">Register free</a>
+        &nbsp;|&nbsp;
+        <a href="#" onclick="showScreen('landing')" style="color:var(--slate);font-size:13px">← Back</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+     SCREEN: REGISTER
+══════════════════════════════════════════════ -->
+  <div class="screen" id="screen-register">
+    <div class="login-box" style="max-width:460px">
+      <div class="login-logo">
+        <div class="login-logo-icon">🗺️</div>
+        <div class="login-title">Create Account</div>
+      </div>
+      <p class="login-subtitle">Start with 100 free API calls/day</p>
+      <div class="error-msg" id="registerError"></div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input class="form-input" id="regName" type="text" placeholder="Rahul Kumar">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Company</label>
+          <input class="form-input" id="regCompany" type="text" placeholder="Acme Corp">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" id="regEmail" type="email" placeholder="you@company.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" id="regPassword" type="password" placeholder="Min 8 characters">
+      </div>
+      <button class="btn btn-green" style="width:100%;justify-content:center;margin-top:8px" onclick="doRegister()">
+        Create Free Account
+      </button>
+      <div style="text-align:center;margin-top:16px">
+        <span class="text-dim text-sm">Already have an account? </span>
+        <a href="#" onclick="showLogin()" style="color:var(--saffron);font-size:13px">Sign in</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+     SCREEN: APP
+══════════════════════════════════════════════ -->
+  <div class="screen" id="screen-app">
+
+    <!-- SIDEBAR -->
+    <nav class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-icon">🗺️</div>
+        <div class="sidebar-logo-text">Village<span>API</span></div>
+      </div>
+
+      <!-- Client nav -->
+      <div class="nav-section" id="nav-client">
+        <div class="nav-label">Dashboard</div>
+        <div class="nav-item active" onclick="showPage('overview')" data-page="overview">
+          <span class="icon">📊</span> Overview
+        </div>
+        <div class="nav-item" onclick="showPage('api-explorer')" data-page="api-explorer">
+          <span class="icon">🔌</span> API Explorer
+        </div>
+        <div class="nav-item" onclick="showPage('address-demo')" data-page="address-demo">
+          <span class="icon">🔍</span> Address Demo
+        </div>
+        <div class="nav-item" onclick="showPage('api-keys')" data-page="api-keys">
+          <span class="icon">🔑</span> API Keys
+        </div>
+        <div class="nav-item" onclick="showPage('pricing')" data-page="pricing">
+          <span class="icon">💳</span> Pricing
+        </div>
+        <div class="nav-item" onclick="showPage('docs')" data-page="docs">
+          <span class="icon">📖</span> Documentation
+        </div>
+      </div>
+
+      <!-- Admin nav -->
+      <div class="nav-section" id="nav-admin" style="display:none">
+        <div class="nav-label">Administration</div>
+        <div class="nav-item active" onclick="showPage('admin-dashboard')" data-page="admin-dashboard">
+          <span class="icon">🏠</span> Dashboard
+        </div>
+        <div class="nav-item" onclick="showPage('admin-users')" data-page="admin-users">
+          <span class="icon">👥</span> Users
+        </div>
+        <div class="nav-item" onclick="showPage('admin-analytics')" data-page="admin-analytics">
+          <span class="icon">📈</span> Analytics
+        </div>
+        <div class="nav-item" onclick="showPage('admin-data')" data-page="admin-data">
+          <span class="icon">🗺️</span> Data Browser
+        </div>
+        <div class="nav-item" onclick="showPage('api-explorer')" data-page="api-explorer">
+          <span class="icon">🔌</span> API Explorer
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-card">
+          <div class="user-avatar" id="userAvatar">?</div>
+          <div class="user-info">
+            <div class="user-name" id="userName">Loading…</div>
+            <div class="user-plan" id="userPlan">free</div>
+          </div>
+          <button class="copy-btn" onclick="doLogout()" title="Logout" style="font-size:16px">⏻</button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- MAIN -->
+    <div class="main-content" id="mainContent">
+
+      <!-- PAGE: CLIENT OVERVIEW -->
+      <div id="page-overview" class="page">
+        <div class="topbar">
+          <div class="topbar-title">Overview</div>
+          <div class="topbar-actions">
+            <span class="text-dim text-sm" id="overviewDate"></span>
+          </div>
+        </div>
+        <div class="page-content">
+          <div class="stats-grid" id="clientStats">
+            <div class="stat-card orange">
+              <div class="stat-card-icon">📞</div>
+              <div class="stat-card-val" id="statToday">—</div>
+              <div class="stat-card-label">Calls Today</div>
+            </div>
+            <div class="stat-card blue">
+              <div class="stat-card-icon">📊</div>
+              <div class="stat-card-val" id="statTotal">—</div>
+              <div class="stat-card-label">Total Calls</div>
+            </div>
+            <div class="stat-card green">
+              <div class="stat-card-icon">⚡</div>
+              <div class="stat-card-val" id="statLimit">—</div>
+              <div class="stat-card-label">Daily Limit</div>
+            </div>
+            <div class="stat-card gold">
+              <div class="stat-card-icon">🗺️</div>
+              <div class="stat-card-val">564K</div>
+              <div class="stat-card-label">Villages Available</div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:20px">
+            <div class="card">
+              <div class="card-title">📊 Daily Usage</div>
+              <div id="usageBarWrap">
+                <div class="flex-between mb-16">
+                  <span class="text-sm text-dim">Today's requests</span>
+                  <span class="text-sm mono" id="usageFraction">0 / 100</span>
+                </div>
+                <div class="usage-bar-wrap">
+                  <div class="usage-bar-fill" id="usageBarFill" style="width:0%"></div>
+                </div>
+                <div class="flex-between mt-8">
+                  <span class="text-sm text-dim" id="usageRemain"></span>
+                  <a href="#" onclick="showPage('pricing')" style="color:var(--saffron);font-size:12px">Upgrade →</a>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title">🔑 Your API Key</div>
+              <div class="text-sm text-dim mb-16">Use this key in the X-API-Key header</div>
+              <div class="key-display">
+                <div class="key-value" id="overviewApiKey">—</div>
+                <button class="copy-btn" onclick="copyText(document.getElementById('overviewApiKey').textContent)"
+                  title="Copy">📋</button>
+              </div>
+              <div style="margin-top:12px">
+                <button class="btn btn-ghost btn-sm" onclick="showPage('api-explorer')">Try API →</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">⚡ Quick Start</div>
+            <div class="tabs">
+              <div class="tab active" onclick="switchQSTab(this,'curl')">cURL</div>
+              <div class="tab" onclick="switchQSTab(this,'js')">JavaScript</div>
+              <div class="tab" onclick="switchQSTab(this,'python')">Python</div>
+            </div>
+            <div id="qs-curl" class="qs-tab">
+              <div class="response-body"
+                style="background:var(--navy);border:1px solid var(--border);border-radius:8px;margin:0" id="qsCurl">
+              </div>
+            </div>
+            <div id="qs-js" class="qs-tab" style="display:none">
+              <div class="response-body"
+                style="background:var(--navy);border:1px solid var(--border);border-radius:8px;margin:0" id="qsJs">
+              </div>
+            </div>
+            <div id="qs-python" class="qs-tab" style="display:none">
+              <div class="response-body"
+                style="background:var(--navy);border:1px solid var(--border);border-radius:8px;margin:0" id="qsPython">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE: API EXPLORER -->
+      <div id="page-api-explorer" class="page" style="display:none">
+        <div class="topbar">
+          <div class="topbar-title">API Explorer</div>
+          <div class="topbar-actions">
+            <span class="badge badge-active">● Live</span>
+          </div>
+        </div>
+        <div class="page-content">
+          <div class="api-explorer">
+            <div>
+              <div class="card-title" style="margin-bottom:12px">Endpoints</div>
+              <div class="endpoint-list" id="endpointList"></div>
+            </div>
+            <div>
+              <div class="card mb-24" id="explorerInputCard">
+                <div class="card-title">⚙️ Parameters</div>
+                <div id="explorerParams"></div>
+                <button class="btn btn-primary btn-sm" onclick="runExplorer()" id="explorerRunBtn">▶ Run
+                  Request</button>
+              </div>
+              <div class="response-panel">
+                <div class="response-header">
+                  <span class="card-title" style="margin:0">Response</span>
+                  <div class="response-meta">
+                    <span class="response-status" id="explorerStatus">—</span>
+                    <span class="response-ms" id="explorerMs"></span>
+                  </div>
+                </div>
+                <div class="response-body" id="explorerResponse">Click "Run Request" to see response…</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE: ADDRESS DEMO -->
+      <div id="page-address-demo" class="page" style="display:none">
+        <div class="topbar">
+          <div class="topbar-title">Live Address Demo</div>
+        </div>
+        <div class="page-content">
+          <div class="card mb-24">
+            <div class="card-title">🔍 Village Autocomplete</div>
+            <p class="text-sm text-dim mb-16">Type any village name to see real-time autocomplete from 564,398 villages
+            </p>
+            <div class="form-group demo-container">
+              <label class="form-label">Search Village</label>
+              <input class="form-input" id="autocompleteInput" placeholder="e.g. Koyambedu, Pune, Varanasi…"
+                autocomplete="off">
+              <div class="autocomplete-results" id="autocompleteResults"></div>
+            </div>
+            <div id="selectedAddress" style="display:none;margin-top:16px">
+              <div class="card" style="border-color:var(--saffron);background:var(--saffron-dim)">
+                <div class="card-title" style="color:var(--saffron)">✓ Selected Address</div>
+                <div style="font-size:15px;font-weight:500" id="selAddrText"></div>
+                <div style="margin-top:12px;display:flex;gap:12px;font-size:12px;color:var(--slate)" id="selAddrMeta">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mb-24">
+            <div class="card-title">🗂️ Cascading Dropdowns</div>
+            <p class="text-sm text-dim mb-16">Hierarchical address selection — exactly what your form would show
+              customers</p>
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label">State</label>
+                <select class="form-select" id="dropState" onchange="onStateChange()">
+                  <option value="">— Select State —</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">District</label>
+                <select class="form-select" id="dropDistrict" onchange="onDistrictChange()" disabled>
+                  <option value="">— Select District —</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Sub-District</label>
+                <select class="form-select" id="dropSubDistrict" onchange="onSubDistrictChange()" disabled>
+                  <option value="">— Select Sub-District —</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Village / Area</label>
+                <select class="form-select" id="dropVillage" disabled>
+                  <option value="">— Select Village —</option>
+                </select>
+              </div>
+            </div>
+            <div id="cascadeResult" style="display:none;margin-top:8px">
+              <div class="key-display">
+                <div class="key-value" id="cascadeAddr"></div>
+                <button class="copy-btn"
+                  onclick="copyText(document.getElementById('cascadeAddr').textContent)">📋</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE: API KEYS -->
+      <div id="page-api-keys" class="page" style="display:none">
+        <div class="topbar">
+          <div class="topbar-title">API Keys</div>
+        </div>
+        <div class="page-content">
+          <div class="card mb-24">
+            <div class="card-title">🔑 Your Credentials</div>
+            <p class="text-sm text-dim mb-16">Use these to authenticate API requests</p>
+            <div class="form-group">
+              <label class="form-label">API Key <span style="color:var(--saffron)">(use in X-API-Key
+                  header)</span></label>
+              <div class="key-display">
+                <div class="key-value" id="keysApiKey">—</div>
+                <button class="copy-btn"
+                  onclick="copyText(document.getElementById('keysApiKey').textContent)">📋</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">API Secret</label>
+              <div class="key-display">
+                <div class="key-value mono" id="keysApiSecret" style="filter:blur(4px);cursor:pointer"
+                  onclick="toggleSecret(this)">••••••••••••••••••••••••••••••••</div>
+                <button class="copy-btn"
+                  onclick="copyText(document.getElementById('keysApiSecret').dataset.val)">📋</button>
+              </div>
+              <div class="text-sm text-dim mt-8">Click to reveal. Keep this secret!</div>
+            </div>
+            <hr class="divider">
+            <div class="flex-between">
+              <div>
+                <div style="font-size:14px;font-weight:500">Regenerate Keys</div>
+                <div class="text-sm text-dim">This will invalidate your current keys</div>
+              </div>
+              <button class="btn btn-danger btn-sm" onclick="confirmRegenerate()">🔄 Regenerate</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">📋 Usage Examples</div>
+            <div class="response-body"
+              style="background:var(--navy);border:1px solid var(--border);border-radius:8px;margin:0;font-size:12px"
+              id="keysExamples"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE: PRICING -->
+      <div id="page-pricing" class="page" style="display:none">
+        <div class="topbar">
+          <div class="topbar-title">Pricing Plans</div>
+        </div>
+        <div class="page-content">
+          <div style="text-align:center;margin-bottom:32px">
+            <h2 style="font-family:'Calibri', 'Segoe UI', 'Helvetica Neue', 'Arial',sans-serif;font-size:28px;font-weight:800;margin-bottom:8px">Simple,
+              Transparent Pricing</h2>
+            <p class="text-dim">Scale as your business grows. No hidden fees.</p>
+          </div>
+          <div class="plans-grid">
+            <div class="plan-card">
+              <div class="plan-name">Free</div>
+              <div class="plan-price">₹0 <span>/ month</span></div>
+              <div class="plan-desc">Perfect for testing & prototyping</div>
+              <ul class="plan-features">
+                <li>100 API calls/day</li>
+                <li>10 results per page</li>
+                <li>All endpoints access</li>
+                <li>Community support</li>
+              </ul>
+              <button class="btn btn-ghost" style="width:100%;justify-content:center">Current Plan</button>
+            </div>
+            <div class="plan-card popular">
+              <div class="plan-name">Premium</div>
+              <div class="plan-price">₹999 <span>/ month</span></div>
+              <div class="plan-desc">For growing startups</div>
+              <ul class="plan-features">
+                <li>10,000 API calls/day</li>
+                <li>50 results per page</li>
+                <li>All endpoints access</li>
+                <li>Email support</li>
+                <li>Usage analytics</li>
+              </ul>
+              <button class="btn btn-primary" style="width:100%;justify-content:center"
+                onclick="toast('Contact sales@villageapi.in to upgrade','info')">Upgrade →</button>
+            </div>
+            <div class="plan-card">
+              <div class="plan-name">Pro</div>
+              <div class="plan-price">₹2,999 <span>/ month</span></div>
+              <div class="plan-desc">For established businesses</div>
+              <ul class="plan-features">
+                <li>1,00,000 API calls/day</li>
+                <li>100 results per page</li>
+                <li>Priority support</li>
+                <li>SLA guarantee</li>
+                <li>Custom integrations</li>
+              </ul>
+              <button class="btn btn-secondary" style="width:100%;justify-content:center"
+                onclick="toast('Contact sales@villageapi.in to upgrade','info')">Upgrade →</button>
+            </div>
+            <div class="plan-card">
+              <div class="plan-name">Unlimited</div>
+              <div class="plan-price">₹9,999 <span>/ month</span></div>
+              <div class="plan-desc">For enterprise scale</div>
+              <ul class="plan-features">
+                <li>Unlimited API calls</li>
+                <li>200 results per page</li>
+                <li>Dedicated support</li>
+                <li>Custom SLA</li>
+                <li>On-premise option</li>
+              </ul>
+              <button class="btn btn-secondary" style="width:100%;justify-content:center"
+                onclick="toast('Contact enterprise@villageapi.in','info')">Contact Sales</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE: DOCS -->
+      <div id="page-docs" class="page" style="display:none">
+        <div class="topbar">
+          <div class="topbar-title">Documentation</div>
+        </div>
+        <div class="page-content">
+          <div class="grid-2">
+            <div>
+              <div class="card mb-24">
+                <div class="card-title">🔐 Authentication</div>
+                <p class="text-sm text-dim mb-16">All API requests require an API key passed in the <code
+                    style="color:var(--saffron)">X-API-Key</code> header.</p>
+                <div class="response-body"
+                  style="background:var(--navy);border:1px solid var(--border);border-radius:8px;margin:0;font-size:12px">
+                  GET /api/v1/states
+                  X-API-Key: ak_cli_your_key_here</div>
+              </div>
+              <div class="card mb-24">
+                <div class="card-title">📍 Address Format</div>
+                <p class="text-sm text-dim mb-16">All village addresses follow this standardized format:</p>
+                <div
+                  style="background:var(--saffron-dim);border:1px solid var(--saffron);border-radius:8px;padding:12px;font-size:13px;font-family:'JetBrains Mono',monospace">
+                  Area Name, Sub-District, District, State, India
+                </div>
+                <p class="text-sm text-dim mt-8">Example: Koyambedu, Ambattur, Chennai, Tamil Nadu, India</p>
+              </div>
+              <div class="card">
+                <div class="card-title">⚡ Rate Limits</div>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Plan</th>
+                      <th>Daily</th>
+                      <th>Per Page</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><span class="badge badge-free">free</span></td>
+                      <td>100</td>
+                      <td>10</td>
+                    </tr>
+                    <tr>
+                      <td><span class="badge badge-premium">premium</span></td>
+                      <td>10,000</td>
+                      <td>50</td>
+                    </tr>
+                    <tr>
+                      <td><span class="badge badge-pro">pro</span></td>
+                      <td>1,00,000</td>
+                      <td>100</td>
+                    </tr>
+                    <tr>
+                      <td><span class="badge badge-unlimited">unlimited</span></td>
+                      <td>∞</td>
+                      <td>200</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div>
+              <div class="card mb-24">
+                <div class="card-title">📡 Endpoints Reference</div>
+                <div style="font-size:13px;line-height:2">
+                  <div class="flex-between" style="padding:8px 0;border-bottom:1px solid var(--border)">
+                    <span><span class="method-badge method-get">GET</span> <code>/api/v1/states</code></span>
+                    <span class="text-dim">All states</span>
+                  </div>
+                  <div class="flex-between" style="padding:8px 0;border-bottom:1px solid var(--border)">
+                    <span><span class="method-badge method-get">GET</span> <code>/states/:id/districts</code></span>
+                    <span class="text-dim">Districts by state</span>
+                  </div>
+                  <div class="flex-between" style="padding:8px 0;border-bottom:1px solid var(--border)">
+                    <span><span class="method-badge method-get">GET</span>
+                      <code>/districts/:id/subdistricts</code></span>
+                    <span class="text-dim">Sub-districts</span>
+                  </div>
+                  <div class="flex-between" style="padding:8px 0;border-bottom:1px solid var(--border)">
+                    <span><span class="method-badge method-get">GET</span>
+                      <code>/subdistricts/:id/villages</code></span>
+                    <span class="text-dim">Villages</span>
+                  </div>
+                  <div class="flex-between" style="padding:8px 0;border-bottom:1px solid var(--border)">
+                    <span><span class="method-badge method-get">GET</span> <code>/villages/search?q=</code></span>
+                    <span class="text-dim">Search</span>
+                  </div>
+                  <div class="flex-between" style="padding:8px 0;border-bottom:1px solid var(--border)">
+                    <span><span class="method-badge method-get">GET</span> <code>/villages/autocomplete?q=</code></span>
+                    <span class="text-dim">Autocomplete</span>
+                  </div>
+                  <div class="flex-between" style="padding:8px 0;border-bottom:1px solid var(--border)">
+                    <span><span class="method-badge method-get">GET</span> <code>/villages/:id</code></span>
+                    <span class="text-dim">Village detail</span>
+                  </div>
+                  <div class="flex-between" style="padding:8px 0;border-bottom:1px solid var(--border)">
+                    <span><span class="method-badge method-post">POST</span> <code>/auth/login</code></span>
+                    <span class="text-dim">Login</span>
+                  </div>
+                  <div class="flex-between" style="padding:8px 0">
+                    <span><span class="method-badge method-get">GET</span> <code>/profile</code></span>
+                    <span class="text-dim">Your profile & usage</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE: ADMIN DASHBOARD -->
+      <div id="page-admin-dashboard" class="page" style="display:none">
+        <div class="topbar">
+          <div class="topbar-title">Admin Dashboard</div>
+          <div class="topbar-actions">
+            <span class="badge badge-admin">Admin</span>
+          </div>
+        </div>
+        <div class="page-content">
+          <div class="stats-grid">
+            <div class="stat-card orange">
+              <div class="stat-card-icon">🗺️</div>
+              <div class="stat-card-val" id="adm-villages">—</div>
+              <div class="stat-card-label">Villages</div>
+            </div>
+            <div class="stat-card blue">
+              <div class="stat-card-icon">👥</div>
+              <div class="stat-card-val" id="adm-users">—</div>
+              <div class="stat-card-label">B2B Users</div>
+            </div>
+            <div class="stat-card green">
+              <div class="stat-card-icon">📞</div>
+              <div class="stat-card-val" id="adm-today">—</div>
+              <div class="stat-card-label">Requests Today</div>
+            </div>
+            <div class="stat-card gold">
+              <div class="stat-card-icon">📊</div>
+              <div class="stat-card-val" id="adm-total">—</div>
+              <div class="stat-card-label">Total Requests</div>
+            </div>
+            <div class="stat-card orange">
+              <div class="stat-card-icon">🏛️</div>
+              <div class="stat-card-val" id="adm-states">—</div>
+              <div class="stat-card-label">States</div>
+            </div>
+            <div class="stat-card blue">
+              <div class="stat-card-icon">🏙️</div>
+              <div class="stat-card-val" id="adm-districts">—</div>
+              <div class="stat-card-label">Districts</div>
+            </div>
+          </div>
+
+          <div class="grid-2 mb-24">
+            <div class="card">
+              <div class="card-title">📦 Plan Distribution</div>
+              <div id="planDistro" style="font-size:14px"></div>
+            </div>
+            <div class="card">
+              <div class="card-title">📈 Requests (Last 7 Days)</div>
+              <div class="bar-chart" id="dailyChart"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">🔥 Top Endpoints</div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Endpoint</th>
+                    <th>Requests</th>
+                    <th>Avg ms</th>
+                  </tr>
+                </thead>
+                <tbody id="topEndpointsTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE: ADMIN USERS -->
+      <div id="page-admin-users" class="page" style="display:none">
+        <div class="topbar">
+          <div class="topbar-title">User Management</div>
+          <div class="topbar-actions">
+            <input class="form-input" style="width:220px" placeholder="🔍 Search users…"
+              oninput="filterUsers(this.value)" id="userSearch">
+          </div>
+        </div>
+        <div class="page-content">
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>User</th>
+                    <th>Company</th>
+                    <th>Plan</th>
+                    <th>Status</th>
+                    <th>Calls Today</th>
+                    <th>Total Calls</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="usersTableBody"></tbody>
+              </table>
+            </div>
+            <div id="usersPagination"
+              style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;align-items:center;font-size:13px;color:var(--slate)">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE: ADMIN ANALYTICS -->
+      <div id="page-admin-analytics" class="page" style="display:none">
+        <div class="topbar">
+          <div class="topbar-title">Analytics</div>
+        </div>
+        <div class="page-content">
+          <div class="grid-2 mb-24">
+            <div class="card">
+              <div class="card-title">📈 Daily Requests (7 Days)</div>
+              <div class="bar-chart" id="analyticsChart"></div>
+            </div>
+            <div class="card">
+              <div class="card-title">👤 Top Users by Volume</div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Email</th>
+                      <th>Plan</th>
+                      <th>Calls</th>
+                    </tr>
+                  </thead>
+                  <tbody id="topUsersTable"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">🔌 Endpoint Performance</div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Endpoint</th>
+                    <th>Total Requests</th>
+                    <th>Avg Response</th>
+                    <th>Health</th>
+                  </tr>
+                </thead>
+                <tbody id="endpointPerfTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE: ADMIN DATA BROWSER -->
+      <div id="page-admin-data" class="page" style="display:none">
+        <div class="topbar">
+          <div class="topbar-title">Data Browser</div>
+        </div>
+        <div class="page-content">
+          <div class="card mb-24">
+            <div class="card-title">🔍 Search Villages</div>
+            <div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap">
+              <div class="form-group" style="flex:2;margin:0">
+                <label class="form-label">Village Name</label>
+                <input class="form-input" id="dataBrowserQ" placeholder="e.g. Rampur, Nagar…"
+                  onkeyup="if(event.key==='Enter') dataBrowserSearch()">
+              </div>
+              <div class="form-group" style="flex:1;margin:0">
+                <label class="form-label">State Filter</label>
+                <select class="form-select" id="dataBrowserState">
+                  <option value="">All States</option>
+                </select>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="dataBrowserSearch()"
+                style="margin-bottom:0;height:42px">Search</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Village</th>
+                    <th>Sub-District</th>
+                    <th>District</th>
+                    <th>State</th>
+                    <th>Formatted Address</th>
+                  </tr>
+                </thead>
+                <tbody id="dataBrowserResults">
+                  <tr>
+                    <td colspan="6" style="text-align:center;color:var(--slate);padding:40px">Search for villages above
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div id="dataBrowserPagination"
+              style="display:flex;gap:8px;margin-top:16px;align-items:center;justify-content:space-between;font-size:13px;color:var(--slate)">
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /main-content -->
+  </div><!-- /screen-app -->
+
+  <!-- EDIT USER MODAL -->
+  <div class="modal-overlay" id="editUserModal">
+    <div class="modal">
+      <div class="modal-title">✏️ Edit User</div>
+      <input type="hidden" id="editUserId">
+      <div class="form-group">
+        <label class="form-label">Name</label>
+        <input class="form-input" id="editName">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Plan</label>
+        <select class="form-select" id="editPlan">
+          <option value="free">Free</option>
+          <option value="premium">Premium</option>
+          <option value="pro">Pro</option>
+          <option value="unlimited">Unlimited</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Status</label>
+        <select class="form-select" id="editStatus">
+          <option value="1">Active</option>
+          <option value="0">Suspended</option>
+        </select>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('editUserModal')">Cancel</button>
+        <button class="btn btn-primary btn-sm" onclick="saveUser()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ═══════════════════════════════════════════════
+    // STATE & CONFIG
+    // ═══════════════════════════════════════════════
+    const API_BASE = 'http://localhost:5000/api/v1';
+    let session = { user: null, apiKey: null, adminToken: null };
+    let allUsersCache = [];
+    let dbSearchPage = 1;
+    let dbSearchQ = '';
+    let dbSearchState = '';
+
+    // ═══════════════════════════════════════════════
+    // SCREEN MANAGEMENT
+    // ═══════════════════════════════════════════════
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-' + id).classList.add('active');
+    }
+
+    function showLogin(role) {
+      showScreen('login');
+      if (role === 'admin') {
+        fillDemo('admin@villageapi.in', 'admin123');
+      }
+    }
+
+    function showRegister() { showScreen('register'); }
+
+    function goToPricing() {
+      if (session.user) { showPage('pricing'); showScreen('app'); }
+      else { showScreen('login'); }
+    }
+
+    // ═══════════════════════════════════════════════
+    // AUTH
+    // ═══════════════════════════════════════════════
+    function fillDemo(email, pw) {
+      document.getElementById('loginEmail').value = email;
+      document.getElementById('loginPassword').value = pw;
+      doLogin();
+    }
+
+    async function doLogin() {
+      const email = document.getElementById('loginEmail').value;
+      const pw = document.getElementById('loginPassword').value;
+      const errEl = document.getElementById('loginError');
+      errEl.classList.remove('show');
+
+      try {
+        const res = await apiPost('/auth/login', { email, password: pw }, false);
+        if (!res.ok) { errEl.classList.add('show'); return; }
+        const data = await res.json();
+
+        session.user = data.user;
+        session.apiKey = data.api_key;
+
+        if (data.user.role === 'admin') {
+          const adminRes = await apiPost('/admin/login', { email, password: pw }, false);
+          const adminData = await adminRes.json();
+          session.adminToken = adminData.token;
+        }
+
+        enterApp();
+      } catch (e) {
+        errEl.classList.add('show');
+      }
+    }
+
+    async function doRegister() {
+      const name = document.getElementById('regName').value;
+      const company = document.getElementById('regCompany').value;
+      const email = document.getElementById('regEmail').value;
+      const pw = document.getElementById('regPassword').value;
+      const errEl = document.getElementById('registerError');
+      errEl.classList.remove('show');
+
+      if (!name || !email || !pw) {
+        errEl.textContent = 'Please fill all required fields';
+        errEl.classList.add('show'); return;
+      }
+
+      const res = await apiPost('/auth/register', { name, company, email, password: pw }, false);
+      const data = await res.json();
+
+      if (!res.ok) {
+        errEl.textContent = data.error || 'Registration failed';
+        errEl.classList.add('show'); return;
+      }
+
+      toast('Account created! Logging you in…', 'success');
+      session.user = data.user;
+      session.apiKey = data.api_key;
+      enterApp();
+    }
+
+    function doLogout() {
+      session = { user: null, apiKey: null, adminToken: null };
+      showScreen('landing');
+    }
+
+    // ═══════════════════════════════════════════════
+    // APP SETUP
+    // ═══════════════════════════════════════════════
+    function enterApp() {
+      const u = session.user;
+      document.getElementById('userName').textContent = u.name || u.email;
+      document.getElementById('userPlan').textContent = u.plan;
+      document.getElementById('userAvatar').textContent = (u.name || u.email)[0].toUpperCase();
+
+      if (u.role === 'admin') {
+        document.getElementById('nav-client').style.display = 'none';
+        document.getElementById('nav-admin').style.display = 'block';
+        showScreen('app');
+        showPage('admin-dashboard');
+      } else {
+        document.getElementById('nav-client').style.display = 'block';
+        document.getElementById('nav-admin').style.display = 'none';
+        showScreen('app');
+        showPage('overview');
+      }
+    }
+
+    // ═══════════════════════════════════════════════
+    // PAGE ROUTING
+    // ═══════════════════════════════════════════════
+    function showPage(pageId) {
+      document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
+      const el = document.getElementById('page-' + pageId);
+      if (el) el.style.display = 'block';
+
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.querySelectorAll(`[data-page="${pageId}"]`).forEach(n => n.classList.add('active'));
+
+      // Lazy-load page data
+      const loaders = {
+        'overview': loadOverview,
+        'api-explorer': setupExplorer,
+        'address-demo': loadAddressDemo,
+        'api-keys': loadApiKeys,
+        'admin-dashboard': loadAdminDashboard,
+        'admin-users': loadAdminUsers,
+        'admin-analytics': loadAdminAnalytics,
+        'admin-data': loadAdminData,
+      };
+      if (loaders[pageId]) loaders[pageId]();
+    }
+
+    // ═══════════════════════════════════════════════
+    // API HELPERS
+    // ═══════════════════════════════════════════════
+    async function apiGet(path) {
+      const headers = {};
+      if (session.apiKey) headers['X-API-Key'] = session.apiKey;
+      return fetch(API_BASE + path, { headers });
+    }
+
+    async function apiPost(path, body, auth = true) {
+      const headers = { 'Content-Type': 'application/json' };
+      if (auth && session.apiKey) headers['X-API-Key'] = session.apiKey;
+      return fetch(API_BASE + path, { method: 'POST', headers, body: JSON.stringify(body) });
+    }
+
+    async function adminGet(path) {
+      return fetch(API_BASE + path, {
+        headers: { 'Authorization': 'Bearer ' + session.adminToken }
+      });
+    }
+
+    async function adminPatch(path, body) {
+      return fetch(API_BASE + path, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + session.adminToken }
+      });
+    }
+
+    // ═══════════════════════════════════════════════
+    // PAGE: OVERVIEW
+    // ═══════════════════════════════════════════════
+    async function loadOverview() {
+      document.getElementById('overviewDate').textContent = new Date().toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+      try {
+        const res = await apiGet('/profile');
+        const d = await res.json();
+        const usage = d.usage;
+
+        document.getElementById('statToday').textContent = usage.today;
+        document.getElementById('statTotal').textContent = usage.total;
+        document.getElementById('statLimit').textContent = usage.daily_limit === -1 ? '∞' : usage.daily_limit.toLocaleString();
+        document.getElementById('overviewApiKey').textContent = session.apiKey;
+
+        const pct = usage.daily_limit === -1 ? 10 : Math.min(100, (usage.today / usage.daily_limit) * 100);
+        document.getElementById('usageBarFill').style.width = pct + '%';
+        document.getElementById('usageFraction').textContent = `${usage.today} / ${usage.daily_limit === -1 ? '∞' : usage.daily_limit}`;
+        document.getElementById('usageRemain').textContent = usage.remaining === -1 ? 'Unlimited remaining' : `${usage.remaining} calls remaining`;
+      } catch (e) { }
+
+      const key = session.apiKey;
+      document.getElementById('qsCurl').textContent = `curl -X GET "${API_BASE}/villages/autocomplete?q=Koyambedu" \\
+  -H "X-API-Key: ${key}"`;
+
+      document.getElementById('qsJs').textContent = `const res = await fetch(
+  "${API_BASE}/villages/autocomplete?q=Koyambedu",
+  { headers: { "X-API-Key": "${key}" } }
+);
+const data = await res.json();
+console.log(data.suggestions);`;
+
+      document.getElementById('qsPython').textContent = `import requests
+
+response = requests.get(
+  "${API_BASE}/villages/autocomplete",
+  params={"q": "Koyambedu"},
+  headers={"X-API-Key": "${key}"}
+)
+print(response.json())`;
+    }
+
+    function switchQSTab(el, tabId) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.qs-tab').forEach(t => t.style.display = 'none');
+      el.classList.add('active');
+      document.getElementById('qs-' + tabId).style.display = 'block';
+    }
+
+    // ═══════════════════════════════════════════════
+    // PAGE: API EXPLORER
+    // ═══════════════════════════════════════════════
+    const ENDPOINTS = [
+      { label: 'Get All States', method: 'GET', path: '/states', params: [] },
+      { label: 'Districts by State', method: 'GET', path: '/states/{state_id}/districts', params: [{ name: 'state_id', label: 'State ID', default: '27', tip: '27 = Tamil Nadu' }] },
+      { label: 'Subdistricts', method: 'GET', path: '/districts/{district_id}/subdistricts', params: [{ name: 'district_id', label: 'District ID', default: '283', tip: 'Use an ID from districts call' }] },
+      { label: 'Village Search', method: 'GET', path: '/villages/search', params: [{ name: 'q', label: 'Query', default: 'Chennai', tip: 'Min 2 chars' }] },
+      { label: 'Autocomplete', method: 'GET', path: '/villages/autocomplete', params: [{ name: 'q', label: 'Query', default: 'Mum', tip: 'Min 2 chars' }, { name: 'limit', label: 'Limit', default: '10', tip: 'Max 20' }] },
+      { label: 'Village Detail', method: 'GET', path: '/villages/{id}', params: [{ name: 'id', label: 'Village ID', default: '1', tip: 'Use an ID from search results' }] },
+      { label: 'My Profile', method: 'GET', path: '/profile', params: [] },
+      { label: 'Health Check', method: 'GET', path: '/health', params: [] },
+    ];
+
+    let activeEndpoint = 0;
+
+    function setupExplorer() {
+      const list = document.getElementById('endpointList');
+      list.innerHTML = ENDPOINTS.map((ep, i) => `
+    <div class="endpoint-item ${i === 0 ? 'active' : ''}" onclick="selectEndpoint(${i})">
+      <span class="method-badge method-${ep.method.toLowerCase()}">${ep.method}</span>
+      <span class="endpoint-path">${ep.path.replace(/{.*?}/g, m => '<span style="color:var(--saffron)">' + m + '</span>')}</span>
+    </div>
+  `).join('');
+      selectEndpoint(0);
+    }
+
+    function selectEndpoint(i) {
+      activeEndpoint = i;
+      document.querySelectorAll('.endpoint-item').forEach((el, j) => el.classList.toggle('active', i === j));
+      const ep = ENDPOINTS[i];
+      const paramsEl = document.getElementById('explorerParams');
+      if (ep.params.length === 0) {
+        paramsEl.innerHTML = '<p class="text-sm text-dim mb-16">No parameters required.</p>';
+      } else {
+        paramsEl.innerHTML = ep.params.map(p => `
+      <div class="form-group">
+        <label class="form-label">${p.label} <span style="color:var(--slate);font-size:10px">${p.tip || ''}</span></label>
+        <input class="form-input" id="exp-${p.name}" value="${p.default || ''}">
+      </div>
+    `).join('');
+      }
+    }
+
+    async function runExplorer() {
+      const ep = ENDPOINTS[activeEndpoint];
+      let path = ep.path;
+      const queryParams = {};
+
+      for (const p of ep.params) {
+        const val = document.getElementById('exp-' + p.name)?.value || p.default || '';
+        if (path.includes('{' + p.name + '}')) {
+          path = path.replace('{' + p.name + '}', val);
+        } else {
+          queryParams[p.name] = val;
+        }
+      }
+
+      const qs = Object.keys(queryParams).length ? '?' + new URLSearchParams(queryParams) : '';
+      const fullPath = path + qs;
+
+      document.getElementById('explorerStatus').textContent = '⏳';
+      document.getElementById('explorerMs').textContent = '';
+      document.getElementById('explorerResponse').textContent = 'Loading…';
+
+      const t0 = Date.now();
+      try {
+        const res = await apiGet(fullPath);
+        const ms = Date.now() - t0;
+        const data = await res.json();
+        document.getElementById('explorerStatus').textContent = res.ok ? '✓ ' + res.status + ' OK' : '✗ ' + res.status;
+        document.getElementById('explorerStatus').style.color = res.ok ? '#4ADE80' : '#FF4545';
+        document.getElementById('explorerMs').textContent = ms + 'ms';
+        document.getElementById('explorerResponse').textContent = JSON.stringify(data, null, 2);
+      } catch (e) {
+        document.getElementById('explorerStatus').textContent = '✗ Error';
+        document.getElementById('explorerResponse').textContent = 'Request failed: ' + e.message + '\n\nMake sure the API server is running on localhost:5000';
+      }
+    }
+
+    // ═══════════════════════════════════════════════
+    // PAGE: ADDRESS DEMO
+    // ═══════════════════════════════════════════════
+    let acTimeout = null;
+
+    async function loadAddressDemo() {
+      // Load states for cascading dropdowns
+      const res = await apiGet('/states');
+      const data = await res.json();
+      const sel = document.getElementById('dropState');
+      sel.innerHTML = '<option value="">— Select State —</option>';
+      data.data.forEach(s => sel.innerHTML += `<option value="${s.id}">${s.name}</option>`);
+
+      // Also for admin data browser
+      const dbSel = document.getElementById('dataBrowserState');
+      if (dbSel) {
+        dbSel.innerHTML = '<option value="">All States</option>';
+        data.data.forEach(s => dbSel.innerHTML += `<option value="${s.id}">${s.name}</option>`);
+      }
+
+      // Autocomplete input
+      const input = document.getElementById('autocompleteInput');
+      const results = document.getElementById('autocompleteResults');
+
+      input.addEventListener('input', function () {
+        clearTimeout(acTimeout);
+        const q = this.value.trim();
+        if (q.length < 2) { results.classList.remove('open'); return; }
+        acTimeout = setTimeout(() => fetchAutocomplete(q), 200);
+      });
+
+      document.addEventListener('click', e => {
+        if (!e.target.closest('.demo-container')) results.classList.remove('open');
+      });
+    }
+
+    async function fetchAutocomplete(q) {
+      const res = await apiGet(`/villages/autocomplete?q=${encodeURIComponent(q)}&limit=8`);
+      const data = await res.json();
+      const results = document.getElementById('autocompleteResults');
+
+      if (!data.suggestions?.length) {
+        results.classList.remove('open'); return;
+      }
+
+      results.innerHTML = data.suggestions.map(s => `
+    <div class="autocomplete-item" onclick="selectSuggestion('${s.formatted_address.replace(/'/g, "\\'")}','${s.state}','${s.district}','${s.label}')">
+      <div class="autocomplete-item-name">${s.label}</div>
+      <div class="autocomplete-item-addr">${s.formatted_address}</div>
+    </div>
+  `).join('');
+      results.classList.add('open');
+    }
+
+    function selectSuggestion(addr, state, district, name) {
+      document.getElementById('autocompleteInput').value = name;
+      document.getElementById('autocompleteResults').classList.remove('open');
+      document.getElementById('selAddrText').textContent = addr;
+      document.getElementById('selAddrMeta').innerHTML = `<span>🏛️ ${state}</span><span>🏙️ ${district}</span>`;
+      document.getElementById('selectedAddress').style.display = 'block';
+    }
+
+    async function onStateChange() {
+      const sid = document.getElementById('dropState').value;
+      const dSel = document.getElementById('dropDistrict');
+      dSel.innerHTML = '<option value="">— Select District —</option>';
+      dSel.disabled = !sid;
+      document.getElementById('dropSubDistrict').innerHTML = '<option value="">— Select Sub-District —</option>';
+      document.getElementById('dropSubDistrict').disabled = true;
+      document.getElementById('dropVillage').innerHTML = '<option value="">— Select Village —</option>';
+      document.getElementById('dropVillage').disabled = true;
+      document.getElementById('cascadeResult').style.display = 'none';
+      if (!sid) return;
+
+      const res = await apiGet(`/states/${sid}/districts`);
+      const data = await res.json();
+      data.data.forEach(d => dSel.innerHTML += `<option value="${d.id}">${d.name}</option>`);
+    }
+
+    async function onDistrictChange() {
+      const did = document.getElementById('dropDistrict').value;
+      const sdSel = document.getElementById('dropSubDistrict');
+      sdSel.innerHTML = '<option value="">— Select Sub-District —</option>';
+      sdSel.disabled = !did;
+      document.getElementById('dropVillage').innerHTML = '<option value="">— Select Village —</option>';
+      document.getElementById('dropVillage').disabled = true;
+      document.getElementById('cascadeResult').style.display = 'none';
+      if (!did) return;
+
+      const res = await apiGet(`/districts/${did}/subdistricts`);
+      const data = await res.json();
+      data.data.forEach(s => sdSel.innerHTML += `<option value="${s.id}">${s.name}</option>`);
+    }
+
+    async function onSubDistrictChange() {
+      const subid = document.getElementById('dropSubDistrict').value;
+      const vSel = document.getElementById('dropVillage');
+      vSel.innerHTML = '<option value="">— Select Village —</option>';
+      vSel.disabled = !subid;
+      document.getElementById('cascadeResult').style.display = 'none';
+      if (!subid) return;
+
+      const res = await apiGet(`/subdistricts/${subid}/villages?per_page=200`);
+      const data = await res.json();
+      data.data.forEach(v => vSel.innerHTML += `<option value="${v.formatted_address}">${v.name}</option>`);
+
+      vSel.onchange = function () {
+        if (this.value) {
+          document.getElementById('cascadeAddr').textContent = this.value;
+          document.getElementById('cascadeResult').style.display = 'block';
+        }
+      };
+    }
+
+    // ═══════════════════════════════════════════════
+    // PAGE: API KEYS
+    // ═══════════════════════════════════════════════
+    async function loadApiKeys() {
+      const res = await apiGet('/profile');
+      const d = await res.json();
+      document.getElementById('keysApiKey').textContent = d.api_key || session.apiKey;
+
+      // Get secret from session data
+      const secretEl = document.getElementById('keysApiSecret');
+      secretEl.dataset.val = session.user.api_secret || '(login again to view)';
+
+      document.getElementById('keysExamples').textContent =
+        `# cURL
+curl -H "X-API-Key: ${session.apiKey}" \\
+  "${API_BASE}/villages/search?q=Nagar"
+
+# JavaScript
+fetch("${API_BASE}/villages/autocomplete?q=Delhi", {
+  headers: { "X-API-Key": "${session.apiKey}" }
+}).then(r => r.json()).then(console.log);
+
+# Python
+import requests
+r = requests.get("${API_BASE}/states",
+  headers={"X-API-Key": "${session.apiKey}"})
+print(r.json())`;
+    }
+
+    function toggleSecret(el) {
+      el.style.filter = el.style.filter ? '' : 'blur(4px)';
+      if (!el.style.filter) el.textContent = el.dataset.val || '(not available)';
+      else el.textContent = '••••••••••••••••••••••••••••••••';
+    }
+
+    function confirmRegenerate() {
+      if (!confirm('This will invalidate your current API key. Continue?')) return;
+      regenerateKeys();
+    }
+
+    async function regenerateKeys() {
+      const res = await fetch(API_BASE + '/profile/regenerate-key', {
+        method: 'POST',
+        headers: { 'X-API-Key': session.apiKey }
+      });
+      const d = await res.json();
+      session.apiKey = d.api_key;
+      toast('API key regenerated!', 'success');
+      loadApiKeys();
+    }
+
+    // ═══════════════════════════════════════════════
+    // PAGE: ADMIN DASHBOARD
+    // ═══════════════════════════════════════════════
+    async function loadAdminDashboard() {
+      try {
+        const [statsRes, analyticsRes] = await Promise.all([
+          adminGet('/admin/stats'),
+          adminGet('/admin/analytics'),
+        ]);
+        const stats = await statsRes.json();
+        const analytics = await analyticsRes.json();
+
+        document.getElementById('adm-villages').textContent = Number(stats.villages).toLocaleString();
+        document.getElementById('adm-users').textContent = stats.active_users;
+        document.getElementById('adm-today').textContent = stats.requests_today;
+        document.getElementById('adm-total').textContent = stats.total_requests;
+        document.getElementById('adm-states').textContent = stats.states;
+        document.getElementById('adm-districts').textContent = stats.districts;
+
+        // Plan distribution
+        const plans = stats.plans;
+        document.getElementById('planDistro').innerHTML = Object.entries(plans).map(([p, c]) => `
+      <div class="flex-between" style="padding:8px 0;border-bottom:1px solid var(--border)">
+        <span class="badge badge-${p}">${p}</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:14px">${c} users</span>
+      </div>
+    `).join('');
+
+        // Daily chart
+        renderBarChart('dailyChart', analytics.daily_requests, 'day', 'count');
+
+        // Top endpoints
+        document.getElementById('topEndpointsTable').innerHTML = analytics.top_endpoints.map(e => `
+      <tr>
+        <td class="mono" style="font-size:12px">${e.endpoint}</td>
+        <td>${e.count}</td>
+        <td>${Math.round(e.avg_ms)}ms</td>
+      </tr>
+    `).join('');
+      } catch (e) {
+        console.error('Admin dashboard error:', e);
+      }
+    }
+
+    function renderBarChart(containerId, data, labelKey, valueKey) {
+      const container = document.getElementById(containerId);
+      if (!data || !data.length) { container.innerHTML = '<span class="text-dim text-sm">No data</span>'; return; }
+      const max = Math.max(...data.map(d => d[valueKey]));
+      container.innerHTML = data.map(d => {
+        const pct = max > 0 ? Math.max(4, (d[valueKey] / max) * 100) : 4;
+        const label = d[labelKey]?.slice(-5) || d[labelKey];
+        return `
+      <div class="bar-col">
+        <div class="bar-val">${d[valueKey]}</div>
+        <div class="bar" style="height:${pct}%" title="${d[labelKey]}: ${d[valueKey]}"></div>
+        <div class="bar-label">${label}</div>
+      </div>
+    `;
+      }).join('');
+    }
+
+    // ═══════════════════════════════════════════════
+    // PAGE: ADMIN USERS
+    // ═══════════════════════════════════════════════
+    async function loadAdminUsers() {
+      const res = await adminGet('/admin/users?per_page=50');
+      const data = await res.json();
+      allUsersCache = data.data || [];
+      renderUsersTable(allUsersCache);
+    }
+
+    function renderUsersTable(users) {
+      document.getElementById('usersTableBody').innerHTML = users.map(u => `
+    <tr>
+      <td>
+        <div style="font-weight:500">${u.name || '—'}</div>
+        <div style="font-size:11px;color:var(--slate)">${u.email}</div>
+      </td>
+      <td>${u.company || '—'}</td>
+      <td><span class="badge badge-${u.plan}">${u.plan}</span></td>
+      <td><span class="badge ${u.is_active ? 'badge-active' : 'badge-inactive'}">${u.is_active ? 'Active' : 'Suspended'}</span></td>
+      <td class="mono">${u.requests_today || 0}</td>
+      <td class="mono">${u.requests_total || 0}</td>
+      <td>
+        <button class="btn btn-ghost btn-sm" onclick='openEditUser(${JSON.stringify(u)})'>Edit</button>
+      </td>
+    </tr>
+  `).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--slate);padding:40px">No users found</td></tr>';
+    }
+
+    function filterUsers(q) {
+      const filtered = allUsersCache.filter(u =>
+        (u.email || '').toLowerCase().includes(q.toLowerCase()) ||
+        (u.name || '').toLowerCase().includes(q.toLowerCase()) ||
+        (u.company || '').toLowerCase().includes(q.toLowerCase())
+      );
+      renderUsersTable(filtered);
+    }
+
+    function openEditUser(user) {
+      document.getElementById('editUserId').value = user.id;
+      document.getElementById('editName').value = user.name || '';
+      document.getElementById('editPlan').value = user.plan;
+      document.getElementById('editStatus').value = user.is_active;
+      openModal('editUserModal');
+    }
+
+    async function saveUser() {
+      const id = document.getElementById('editUserId').value;
+      const plan = document.getElementById('editPlan').value;
+      const is_active = parseInt(document.getElementById('editStatus').value);
+      const name = document.getElementById('editName').value;
+
+      const res = await fetch(API_BASE + `/admin/users/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + session.adminToken },
+        body: JSON.stringify({ plan, is_active, name })
+      });
+
+      if (res.ok) {
+        toast('User updated successfully', 'success');
+        closeModal('editUserModal');
+        loadAdminUsers();
+      } else {
+        toast('Failed to update user', 'error');
+      }
+    }
+
+    // ═══════════════════════════════════════════════
+    // PAGE: ADMIN ANALYTICS
+    // ═══════════════════════════════════════════════
+    async function loadAdminAnalytics() {
+      const res = await adminGet('/admin/analytics');
+      const data = await res.json();
+
+      renderBarChart('analyticsChart', data.daily_requests, 'day', 'count');
+
+      document.getElementById('topUsersTable').innerHTML = (data.top_users || []).map(u => `
+    <tr>
+      <td style="font-size:12px">${u.email}</td>
+      <td><span class="badge badge-${u.plan}">${u.plan}</span></td>
+      <td class="mono">${u.requests_total}</td>
+    </tr>
+  `).join('') || '<tr><td colspan="3" style="text-align:center;color:var(--slate)">No data</td></tr>';
+
+      document.getElementById('endpointPerfTable').innerHTML = (data.top_endpoints || []).map(e => {
+        const health = e.avg_ms < 50 ? '🟢 Fast' : e.avg_ms < 150 ? '🟡 OK' : '🔴 Slow';
+        return `<tr>
+      <td class="mono" style="font-size:12px">${e.endpoint}</td>
+      <td>${e.count}</td>
+      <td>${Math.round(e.avg_ms)}ms</td>
+      <td>${health}</td>
+    </tr>`;
+      }).join('');
+    }
+
+    // ═══════════════════════════════════════════════
+    // PAGE: ADMIN DATA BROWSER
+    // ═══════════════════════════════════════════════
+    async function loadAdminData() {
+      // Load states for filter dropdown
+      try {
+        const res = await apiGet('/states');
+        const data = await res.json();
+        const dbSel = document.getElementById('dataBrowserState');
+        dbSel.innerHTML = '<option value="">All States</option>';
+        data.data.forEach(s => dbSel.innerHTML += `<option value="${s.id}">${s.name}</option>`);
+      } catch (e) { }
+    }
+
+    async function dataBrowserSearch(page = 1) {
+      dbSearchPage = page;
+      dbSearchQ = document.getElementById('dataBrowserQ').value.trim();
+      dbSearchState = document.getElementById('dataBrowserState').value;
+
+      if (dbSearchQ.length < 2) { toast('Enter at least 2 characters', 'error'); return; }
+
+      const params = new URLSearchParams({ q: dbSearchQ, page, per_page: 20 });
+      if (dbSearchState) params.append('state_id', dbSearchState);
+
+      const res = await apiGet(`/villages/search?${params}`);
+      const data = await res.json();
+
+      document.getElementById('dataBrowserResults').innerHTML = data.data.map((v, i) => `
+    <tr>
+      <td class="mono text-dim" style="font-size:11px">${(page - 1) * 20 + i + 1}</td>
+      <td style="font-weight:500">${v.name}</td>
+      <td>${v.subdistrict}</td>
+      <td>${v.district}</td>
+      <td>${v.state}</td>
+      <td style="font-size:12px;color:var(--slate)">${v.formatted_address}</td>
+    </tr>
+  `).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--slate);padding:32px">No results</td></tr>';
+
+      const pg = data.pagination;
+      document.getElementById('dataBrowserPagination').innerHTML = `
+    <span>${pg.total} results found</span>
+    <div style="display:flex;gap:8px">
+      ${pg.has_prev ? `<button class="btn btn-ghost btn-sm" onclick="dataBrowserSearch(${page - 1})">← Prev</button>` : ''}
+      <span>Page ${pg.page} / ${pg.total_pages}</span>
+      ${pg.has_next ? `<button class="btn btn-ghost btn-sm" onclick="dataBrowserSearch(${page + 1})">Next →</button>` : ''}
+    </div>
+  `;
+    }
+
+    // ═══════════════════════════════════════════════
+    // MODAL HELPERS
+    // ═══════════════════════════════════════════════
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    // ═══════════════════════════════════════════════
+    // TOAST
+    // ═══════════════════════════════════════════════
+    function toast(msg, type = 'info') {
+      const icons = { success: '✓', error: '✗', info: 'ℹ' };
+      const el = document.createElement('div');
+      el.className = `toast toast-${type}`;
+      el.innerHTML = `<span>${icons[type]}</span><span>${msg}</span>`;
+      document.getElementById('toastContainer').appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+
+    // ═══════════════════════════════════════════════
+    // COPY
+    // ═══════════════════════════════════════════════
+    function copyText(text) {
+      navigator.clipboard.writeText(text).then(() => toast('Copied!', 'success'));
+    }
+
+    // ═══════════════════════════════════════════════
+    // BOOT
+    // ═══════════════════════════════════════════════
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+      }
+    });
+
+    // Close modals on overlay click
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+      overlay.addEventListener('click', e => {
+        if (e.target === overlay) overlay.classList.remove('open');
+      });
+    });
+
+    // Enter key on login
+    document.getElementById('loginPassword')?.addEventListener('keydown', e => {
+      if (e.key === 'Enter') doLogin();
+    });
+  </script>
+</body>
+
+</html>
